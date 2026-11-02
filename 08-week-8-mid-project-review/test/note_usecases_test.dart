@@ -100,6 +100,20 @@ void main() {
       expect(repo.updated, isNull);
     });
 
+    test('menolak judul kosong tanpa menyentuh repository', () async {
+      final repo = RecordingNoteRepository();
+
+      final result = await UpdateNote(repo).call(
+        note: Note(id: 7, title: 'lama', updatedAt: DateTime(2020)),
+        title: '   ',
+        body: 'isi',
+      );
+
+      expect(result.ok, isFalse);
+      expect(result.failure, isA<LocalFailure>());
+      expect(repo.updated, isNull, reason: 'aturan ditolak sebelum simpan');
+    });
+
     test('memakai waktu sekarang dan menandai dirty', () async {
       final repo = RecordingNoteRepository();
       final before = DateTime.now();

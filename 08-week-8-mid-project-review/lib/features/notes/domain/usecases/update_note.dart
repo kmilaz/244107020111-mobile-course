@@ -1,13 +1,15 @@
 import '../../../../core/failures.dart';
 import '../entities/note.dart';
+import '../note_title.dart';
 import '../repositories/note_repository.dart';
 
 /// Menyimpan perubahan lokal pada catatan.
 ///
-/// Aturan domain: setiap perubahan lokal memakai **waktu sekarang** sebagai
-/// `updatedAt` (dasar aturan konflik *last-write-wins*) dan **wajib** ditandai
-/// `dirty` supaya masuk antrean sinkronisasi. Dua hal itu tidak boleh
-/// bergantung pada widget mana yang menyimpan.
+/// Aturan domain: judul tidak boleh kosong (aturan yang sama dengan `AddNote`),
+/// setiap perubahan lokal memakai **waktu sekarang** sebagai `updatedAt` (dasar
+/// aturan konflik *last-write-wins*), dan perubahan **wajib** ditandai `dirty`
+/// supaya masuk antrean sinkronisasi. Semua itu tidak boleh bergantung pada
+/// widget mana yang menyimpan.
 class UpdateNote {
   const UpdateNote(this._repository);
 
@@ -26,10 +28,16 @@ class UpdateNote {
       ));
     }
 
+    final normalized = normalizeNoteTitle(title);
+    final validTitle = normalized.title;
+    if (validTitle == null) {
+      return Future.value((ok: false, failure: normalized.failure));
+    }
+
     return _repository.updateNote(
       Note(
         id: id,
-        title: title.trim(),
+        title: validTitle,
         body: body,
         updatedAt: DateTime.now(),
         dirty: true,
