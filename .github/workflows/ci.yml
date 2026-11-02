@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+defaults:
+  run:
+    working-directory: 08-week-8-mid-project-review
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Ambil dependency
+        run: flutter pub get
+
+      # `--output=none` mencegah CI menulis ulang berkas. CI hanya memeriksa,
+      # perbaikan format tetap tanggung jawab author di mesinnya. Cakupan dibatasi
+      # ke `lib test` supaya `build/` milik Gradle tidak ikut dipindai.
+      - name: Periksa format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analisis statis
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
