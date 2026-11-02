@@ -1,3 +1,122 @@
-# mobile_week_8
+# Minggu 8 — Mid Project Review & Code Review
 
-A new Flutter project.
+### Tujuan
+
+Menilai kesiapan project paruh semester tanpa menambah fitur besar: merapikan riwayat branch dan commit, membuka PR kecil, melakukan review sejawat, dan memastikan tiga pemeriksaan mesin hijau. Bahan review adalah aplikasi Offline Notes hasil Minggu 7, disalin ke folder ini agar mid review berjalan pada aplikasi yang sama.
+
+### Status paruh semester
+
+| Item | Status | Bukti |
+| --- | --- | --- |
+| Aplikasi berjalan identik dengan akhir Minggu 7 | Lolos | screenshot `screenshots/status-paruh-semester.png` |
+| Struktur feature-first | Lolos | `lib/features/{notes,posts,preferences}/{domain,data,presentation}` |
+| `domain` steril dari framework | Lolos | 0 hasil pencarian `package:flutter\|dio\|sqflite\|shared_preferences` pada 10 berkas domain |
+| `flutter analyze` | Lolos | `No issues found!` |
+| `dart format --set-exit-if-changed lib test` | Lolos | `Formatted 34 files (0 changed)` |
+| `flutter test` | Lolos | 14 test lulus di `feat/notes-title-validation`, 13 test di `develop` |
+| PR kecil di-merge lewat review | Belum | PR disiapkan di branch `feat/notes-title-validation`, menunggu push dan reviewer |
+| Komentar review ditindaklanjuti | Belum | menunggu sesi review sejawat |
+
+### Peta issue dan PR
+
+| Issue | Branch | PR | Status |
+| --- | --- | --- | --- |
+| Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | dibuka setelah `git push`, target `develop` | Siap review |
+| Import lintas fitur di `notes_page.dart` | belum dibuat | belum ada | Terbuka, paruh kedua |
+| Kegagalan simpan dan sync tidak ditampilkan | belum dibuat | belum ada | Terbuka, paruh kedua |
+| `SyncNotes` menelan kegagalan per catatan | belum dibuat | belum ada | Terbuka, paruh kedua |
+
+Rincian temuan terbuka ada di `docs/review-checklist.md` bagian 4.
+
+### Perubahan pada PR ini
+
+**Masalah.** Catatan baru menolak judul kosong, tetapi catatan lama bisa diubah menjadi judul kosong. Aturannya hanya hidup di `AddNote`, sehingga jalur ubah lolos tanpa validasi. Pengguna dapat menyimpan catatan tanpa judul lewat halaman detail.
+
+**Solusi.** Aturan dipindah ke satu fungsi domain, `normalizeNoteTitle` di `lib/features/notes/domain/note_title.dart`. `AddNote` dan `UpdateNote` memanggil fungsi yang sama, jadi kedua jalur tidak bisa lagi berbeda aturan. `UpdateNote` mengembalikan `LocalFailure('Judul catatan tidak boleh kosong')` sebelum menyentuh repository.
+
+**Cara uji.**
+
+```bash
+cd 08-week-8-mid-project-review
+flutter analyze
+dart format --set-exit-if-changed lib test
+flutter test
+```
+
+Uji manual: buka catatan, kosongkan judul, tekan Simpan. Pesan `Judul catatan tidak boleh kosong` muncul dan data tidak berubah.
+
+**Bukti test.** Test `menolak judul kosong tanpa menyentuh repository` gagal pada kode sebelum perbaikan dan lulus setelahnya. Jumlah test naik dari 13 menjadi 14.
+
+### Fitur utama
+
+Aplikasi catatan offline-first: catatan tetap bisa dibaca dan ditulis tanpa internet, lalu disinkronkan saat online.
+
+- Preferensi tema gelap/terang dan waktu terakhir dibuka (SharedPreferences)
+- CRUD catatan persisten (SQLite), diurutkan `updated_at` terbaru
+- Badge "belum tersinkron" per baris dan chip ringkasan antrean
+- Antrean sinkronisasi yang menandai bersih per catatan
+- Cache-first read untuk daftar posts, lengkap dengan label asal data
+- Toggle Force offline untuk demo deterministik
+- Halaman detail `/note/:id` dan empat state UI (loading, error, empty, success)
+
+### Stack teknologi
+
+- Flutter 3.47.2 (Dart 3.13.2)
+- flutter_riverpod 3.4.3 untuk state dan dependency injection
+- go_router 18.0.2
+- sqflite 2.4.4+1
+- shared_preferences 2.5.6
+- dio 5.11.1
+- flutter_test
+
+### Cara menjalankan
+
+```bash
+cd 08-week-8-mid-project-review
+flutter pub get
+flutter run
+```
+
+### Struktur folder
+
+```
+08-week-8-mid-project-review/
+├── lib/                     # aplikasi minggu 7 (feature-first clean architecture)
+├── test/                    # test domain, format, provider, dan sync
+├── docs/
+│   ├── review-checklist.md  # audit riwayat, kesiapan, checklist reviewer
+│   └── ai-review-vs-keputusan.md
+├── screenshots/
+│   └── status-paruh-semester.png
+└── README.md
+```
+
+### Bukti mesin hijau
+
+Diukur pada branch `feat/notes-title-validation`:
+
+```
+$ flutter analyze
+No issues found! (ran in 16.1s)
+
+$ dart format --set-exit-if-changed lib test
+Formatted 34 files (0 changed) in 0.12 seconds.
+
+$ flutter test
+00:00 +14: All tests passed!
+```
+
+CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push ke `develop`, lewat `.github/workflows/ci.yml`.
+
+### Screenshot
+
+![Status paruh semester](screenshots/status-paruh-semester.png)
+
+### Dokumen pendukung
+
+- `docs/review-checklist.md` — audit riwayat, tabel penulisan ulang commit, kesiapan tengah semester, temuan terbuka, checklist reviewer.
+- `docs/ai-review-vs-keputusan.md` — prompt review AI, lima temuan, bukti verifikasi, dan keputusan akhir.
+
+### Catatan
+
+Perubahan belum di-push dan PR belum dibuka, sehingga nomor issue, nomor PR, serta komentar review sejawat belum ada. Bagian yang bergantung pada nomor tersebut diisi setelah PR dibuat.
