@@ -65,7 +65,7 @@ Jalankan sendiri, jangan percaya klaim author:
 
 - [ ] `git fetch origin && git checkout feat/notes-title-validation`, lalu `flutter pub get`
 - [ ] `flutter analyze`, `dart format --set-exit-if-changed lib test`, dan `flutter test` di folder `08-week-8-mid-project-review`
-- [ ] Uji manual: buka catatan, kosongkan judul, tekan Simpan. Harus muncul `Judul catatan tidak boleh kosong` dan tidak tersimpan.
+- [ ] Uji manual: buka catatan, kosongkan judul, tekan Simpan. Penyimpanan harus ditolak dan halaman tetap terbuka. Pesan error di UI memang belum tampil — itu temuan terbuka nomor 2, jadi jangan dianggap bug baru.
 - [ ] Tempel minimal 5 komentar: 2 kebenaran (null, state, error path, edge case), 1 arsitektur (import lintas layer, DI bocor, model bocor ke UI), 1 test (kasus sukses/gagal kurang), 1 keterbacaan.
 - [ ] Setiap komentar memakai pola observasi → dampak → usulan konkret.
 - [ ] Beri keputusan: **Approve** atau **Request changes**.

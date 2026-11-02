@@ -43,7 +43,13 @@ dart format --set-exit-if-changed lib test
 flutter test
 ```
 
-Uji manual: buka catatan, kosongkan judul, tekan Simpan. Pesan `Judul catatan tidak boleh kosong` muncul dan data tidak berubah.
+Uji manual di emulator: buka catatan, kosongkan judul, tekan Simpan. Data tidak tersimpan dan halaman detail tetap terbuka, tanpa crash. Pesan `Judul catatan tidak boleh kosong` belum tampil di UI karena kegagalan `Failure` dari notifier belum ditangani — tercatat sebagai issue terbuka di `docs/review-checklist.md` bagian 4.
+
+Bukti sebelum dan sesudah perbaikan:
+
+| Sebelum | Sesudah |
+| --- | --- |
+| `screenshots/bug-judul-kosong.png` — judul kosong tersimpan, SnackBar `Tersimpan lokal` muncul | `screenshots/sesudah-perbaikan.png` — penyimpanan ditolak, halaman tetap di tempat |
 
 **Bukti test.** Test `menolak judul kosong tanpa menyentuh repository` gagal pada kode sebelum perbaikan dan lulus setelahnya. Jumlah test naik dari 13 menjadi 14.
 
