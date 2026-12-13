@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/assistant/presentation/pages/assistant_page.dart';
 import 'features/notes/presentation/pages/note_detail_page.dart';
 import 'features/notes/presentation/pages/notes_page.dart';
 import 'features/posts/presentation/widgets/posts_section.dart';
@@ -19,6 +20,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         builder: (_, _) => const NotesPage(footer: PostsSection()),
       ),
+      GoRoute(path: '/assistant', builder: (_, _) => const AssistantPage()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
       GoRoute(
         path: '/note/:id',

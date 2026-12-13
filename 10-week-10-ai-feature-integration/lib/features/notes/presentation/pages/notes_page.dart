@@ -30,6 +30,11 @@ class NotesPage extends ConsumerWidget {
         actions: [
           Center(child: _DirtyChip(count: dirtyCount)),
           IconButton(
+            tooltip: 'Asisten AI',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () => context.push('/assistant'),
+          ),
+          IconButton(
             tooltip: 'Sync',
             icon: const Icon(Icons.sync),
             onPressed: () => _sync(context, ref),
