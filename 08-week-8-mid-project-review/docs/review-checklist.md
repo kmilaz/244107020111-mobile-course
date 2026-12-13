@@ -46,8 +46,8 @@ Working tree bersih saat audit: `git status` tanpa keluaran.
 | `flutter test` hijau | 15 test lulus di `feat/notes-title-validation`, 13 di `develop` | Lolos |
 | README memuat status, peta issue/PR, cara menjalankan | `README.md` folder ini | Lolos |
 | Screenshot tersedia | `screenshots/status-paruh-semester.png` | Lolos |
-| PR kecil di-merge lewat review sejawat | PR sudah disiapkan di branch `feat/notes-title-validation`, belum dibuka | Belum, menunggu push dan reviewer |
-| Komentar review ditindaklanjuti | 1 temuan test diterapkan, 3 temuan menjadi issue lanjutan; rekap di `docs/review-sejawat.md` | Sebagian |
+| PR kecil di-merge lewat review sejawat | PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) di-merge ke `develop` dengan squash pada 13 Desember 2026 | Lolos |
+| Komentar review ditindaklanjuti | 1 temuan test diterapkan, 3 temuan menjadi issue #2–#4, 1 saran ditolak; rekap di `docs/review-sejawat.md` | Lolos |
 
 ## 4. Temuan terbuka (dicatat, belum dikerjakan)
 
@@ -74,8 +74,8 @@ Jalankan sendiri, jangan percaya klaim author:
 
 | Komentar reviewer | Tindak lanjut | Status |
 | --- | --- | --- |
-| T1 — test regresi tidak memeriksa pesan kegagalan dan jalur trim | Diterapkan di PR: assertion pesan dan kasus `'  baru  '` menjadi `'baru'` | Selesai |
-| K1 — kegagalan simpan tidak sampai ke pengguna | Diterima, dibuka sebagai issue terpisah | Terbuka |
-| K2 — aturan judul diduplikasi di UI | Diterima, dibuka sebagai issue terpisah | Terbuka |
-| A1 — import lintas fitur di `notes_page.dart` | Diterima, issue paruh kedua | Terbuka |
+| T1 — test regresi tidak memeriksa pesan kegagalan dan jalur trim | Diterapkan di PR #6: assertion pesan dan kasus `'  baru  '` menjadi `'baru'` | Selesai, sudah di `develop` |
+| K1 — kegagalan simpan tidak sampai ke pengguna | Diterima, dibuka sebagai [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) | Terbuka |
+| K2 — aturan judul diduplikasi di UI | Diterima, dibuka sebagai [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) | Terbuka |
+| A1 — import lintas fitur di `notes_page.dart` | Diterima, dibuka sebagai [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) | Terbuka |
 | S1 — record dua field nullable di `note_title.dart` | Ditolak: bentuknya mengikuti kontrak repository yang dipakai seluruh layer | Selesai |

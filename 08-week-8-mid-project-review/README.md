@@ -13,15 +13,15 @@ Menilai kesiapan project paruh semester tanpa menambah fitur besar: merapikan ri
 | `domain` steril dari framework | Lolos | 0 hasil pencarian `package:flutter\|dio\|sqflite\|shared_preferences` pada 10 berkas domain |
 | `flutter analyze` | Lolos | `No issues found!` |
 | `dart format --set-exit-if-changed lib test` | Lolos | `Formatted 34 files (0 changed)` |
-| `flutter test` | Lolos | 15 test lulus di `feat/notes-title-validation`, 13 test di `develop` |
-| PR kecil di-merge lewat review | Belum | PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) terbuka, CI hijau, menunggu approval akun kedua |
-| Komentar review ditindaklanjuti | Sebagian | 1 temuan test diterapkan di PR, 3 temuan menjadi issue lanjutan; rekap di `docs/review-sejawat.md` |
+| `flutter test` | Lolos | 15 test lulus |
+| PR kecil di-merge lewat review | Lolos | PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) di-merge ke `develop` dengan squash pada 13 Desember 2026 |
+| Komentar review ditindaklanjuti | Lolos | 5 temuan: 1 diterapkan di PR, 3 menjadi issue #2–#4, 1 ditolak dengan alasan; rekap di `docs/review-sejawat.md` |
 
 ### Peta issue dan PR
 
 | Issue | Branch | PR | Status |
 | --- | --- | --- | --- |
-| [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) | Menunggu approval |
+| [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) di-merge | Selesai, issue tertutup otomatis |
 | [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) Kegagalan simpan dan sync tidak ditampilkan ke pengguna | belum ada | belum ada | Terbuka, paruh kedua |
 | [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) Aturan judul kosong diduplikasi di UI | belum ada | belum ada | Terbuka, paruh kedua |
 | [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) Import lintas fitur: presentation notes mengimpor presentation posts | belum ada | belum ada | Terbuka, paruh kedua |
@@ -103,7 +103,7 @@ flutter run
 
 ### Bukti mesin hijau
 
-Diukur pada branch `feat/notes-title-validation`:
+Diukur pada `develop` setelah PR #6 di-merge:
 
 ```
 $ flutter analyze
@@ -128,10 +128,24 @@ CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push
 - `docs/ai-review-vs-keputusan.md` — prompt review AI, lima temuan, bukti verifikasi, dan keputusan akhir.
 - `docs/review-sejawat.md` — rekap sesi review, lima temuan reviewer, dan keputusan approve.
 
+### Refleksi
+
+**Apa beda LGTM buta dengan approve yang bertanggung jawab, dan apa risikonya bagi tim?**
+> LGTM buta berarti menyetujui tanpa checkout dan tanpa menjalankan aplikasi. Risikonya terbukti di sesi ini: draf README menyatakan pesan error muncul di UI, dan klaim itu baru terbantah setelah aplikasi dijalankan di emulator. Approve yang bertanggung jawab berarti reviewer menarik branch, menjalankan tiga pemeriksaan mesin, menguji jalur manual, lalu membaca diff per commit.
+
+**Kapan komentar wajib `request changes`, dan kapan cukup saran?**
+> `request changes` untuk kebenaran yang dirasakan pengguna dan bisa diperbaiki di PR yang sedang direview, atau untuk pelanggaran dependency rule yang baru diperkenalkan PR itu. Saran untuk utang lama di luar cakupan, atau gaya yang sudah ditangani formatter dan CI. Di PR #6, temuan K1 dan K2 adalah utang lama, jadi dicatat sebagai issue #2 dan #3, bukan penghalang merge.
+
+**Bagian mana dari review AI yang Anda tolak atau sederhanakan, dan mengapa?**
+> Dua usulan desain ditolak: validasi di constructor entity, dan `toMap`/`fromMap` di dalam entity. Keduanya membalik pemisahan entity dan model yang ditetapkan Minggu 7, dan mengubah kontrak domain yang mengembalikan `Failure`, bukan melempar exception. Satu saran keterbacaan juga ditolak karena bentuk record mengikuti kontrak repository yang dipakai seluruh layer. Tiga temuan lain disederhanakan menjadi issue terpisah agar PR tetap satu perubahan logis.
+
+**Satu hal konkret yang Anda perbaiki setelah review sejawat, dan apa dampaknya?**
+> Test regresi diperkuat: pesan kegagalan diperiksa dan jalur trim diuji, sehingga jumlah test naik dari 13 menjadi 15. Dampaknya, kontrak use case terkunci pada perilaku, bukan hanya pada tipe hasil. Perbaikan kedua: klaim "pesan error muncul" di README dicabut setelah uji emulator, supaya reviewer tidak menguji perilaku yang tidak ada.
+
 ### Catatan
 
-Branch `develop` dan `feat/notes-title-validation` sudah di-push. PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) terbuka ke `develop`, dan CI `verify` hijau (analyze, format, test) pada commit `3177f9e`.
+PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) sudah di-merge ke `develop` dengan squash (commit `5890526`), dan issue #1 tertutup otomatis karena `develop` kini menjadi default branch. Branch fitur sudah dihapus dari lokal dan origin.
 
-Review sudah diposting sebagai komentar review, bukan approval, karena akun yang sama tidak bisa menekan Approve pada PR-nya sendiri. Langkah tersisa: approval dari akun kedua, atau merge setelah temuan ditindaklanjuti dengan alasan yang dicatat. Setelah merge, kolom tindak lanjut di `docs/review-checklist.md` bagian 6 dan status PR di tabel atas diperbarui.
+Batasan yang tetap tercatat: approval formal di GitHub tidak bisa diberikan oleh akun yang sama dengan author, sehingga keputusan review dicatat sebagai komentar review di PR dan rekap di `docs/review-sejawat.md`.
 
 CI memakai Flutter 3.47.2 yang dipatok di `.github/workflows/ci.yml`, sama dengan versi verifikasi lokal. Tanpa pin, runner memakai stable 3.50.3 yang sudah menandai `package:flutter/material.dart` deprecated dan membuat `flutter analyze` gagal.
