@@ -43,11 +43,11 @@ Working tree bersih saat audit: `git status` tanpa keluaran.
 | `presentation` tidak menyentuh data mentah | pencarian `Dio(\|openDatabase\|getDatabasesPath\|SharedPreferences.getInstance\|jsonDecode` menghasilkan 1 baris: `posts_providers.dart` merakit `PostRepositoryImpl` sebagai *composition root* | Lolos, dengan catatan |
 | `flutter analyze` bersih | `No issues found!` | Lolos |
 | `dart format` rapi | `Formatted 34 files (0 changed)` pada `lib test` | Lolos |
-| `flutter test` hijau | 14 test lulus di `feat/notes-title-validation`, 13 di `develop` | Lolos |
+| `flutter test` hijau | 15 test lulus di `feat/notes-title-validation`, 13 di `develop` | Lolos |
 | README memuat status, peta issue/PR, cara menjalankan | `README.md` folder ini | Lolos |
 | Screenshot tersedia | `screenshots/status-paruh-semester.png` | Lolos |
 | PR kecil di-merge lewat review sejawat | PR sudah disiapkan di branch `feat/notes-title-validation`, belum dibuka | Belum, menunggu push dan reviewer |
-| Komentar review ditindaklanjuti | belum ada reviewer | Belum |
+| Komentar review ditindaklanjuti | 1 temuan test diterapkan, 3 temuan menjadi issue lanjutan; rekap di `docs/review-sejawat.md` | Sebagian |
 
 ## 4. Temuan terbuka (dicatat, belum dikerjakan)
 
@@ -65,7 +65,7 @@ Jalankan sendiri, jangan percaya klaim author:
 
 - [ ] `git fetch origin && git checkout feat/notes-title-validation`, lalu `flutter pub get`
 - [ ] `flutter analyze`, `dart format --set-exit-if-changed lib test`, dan `flutter test` di folder `08-week-8-mid-project-review`
-- [ ] Uji manual: buka catatan, kosongkan judul, tekan Simpan. Harus muncul `Judul catatan tidak boleh kosong` dan tidak tersimpan.
+- [ ] Uji manual: buka catatan, kosongkan judul, tekan Simpan. Penyimpanan harus ditolak dan halaman tetap terbuka. Pesan error di UI memang belum tampil — itu temuan terbuka nomor 2, jadi jangan dianggap bug baru.
 - [ ] Tempel minimal 5 komentar: 2 kebenaran (null, state, error path, edge case), 1 arsitektur (import lintas layer, DI bocor, model bocor ke UI), 1 test (kasus sukses/gagal kurang), 1 keterbacaan.
 - [ ] Setiap komentar memakai pola observasi → dampak → usulan konkret.
 - [ ] Beri keputusan: **Approve** atau **Request changes**.
@@ -74,4 +74,8 @@ Jalankan sendiri, jangan percaya klaim author:
 
 | Komentar reviewer | Tindak lanjut | Status |
 | --- | --- | --- |
-| Belum ada | Menunggu sesi review sejawat | Terbuka |
+| T1 — test regresi tidak memeriksa pesan kegagalan dan jalur trim | Diterapkan di PR: assertion pesan dan kasus `'  baru  '` menjadi `'baru'` | Selesai |
+| K1 — kegagalan simpan tidak sampai ke pengguna | Diterima, dibuka sebagai issue terpisah | Terbuka |
+| K2 — aturan judul diduplikasi di UI | Diterima, dibuka sebagai issue terpisah | Terbuka |
+| A1 — import lintas fitur di `notes_page.dart` | Diterima, issue paruh kedua | Terbuka |
+| S1 — record dua field nullable di `note_title.dart` | Ditolak: bentuknya mengikuti kontrak repository yang dipakai seluruh layer | Selesai |
