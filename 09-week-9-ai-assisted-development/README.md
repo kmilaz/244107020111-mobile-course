@@ -129,6 +129,18 @@ Tiga catatan dibuat di emulator Android (Rapat kampus, Belanja sayur, Belanja bu
 
 ---
 
+#### Perbaikan dari Review Minggu 8
+
+Dua temuan review minggu 8 ditutup di folder ini. Temuan pertama, kegagalan simpan dan sync tidak sampai ke pengguna (#2): notifier kini mengembalikan `Failure` sebagai nilai, bukan melempar, sehingga halaman daftar dan halaman detail bisa menampilkan pesannya lewat SnackBar. Temuan kedua, aturan judul diduplikasi di UI (#3): pengecekan `trim().isEmpty` di dialog tambah dihapus, sehingga penolakan judul kosong hanya berasal dari use case.
+
+Empat test baru mengunci kontrak itu: `add` dan `updateNote` mengembalikan `Failure` tanpa melempar saat judul kosong, kegagalan repository dikembalikan sebagai nilai, dan `sync` mengembalikan jumlah beserta `Failure`. Di emulator, menekan Simpan dengan judul kosong pada dialog tambah menampilkan `Judul catatan tidak boleh kosong` tanpa mengubah daftar. Pada halaman detail, pesan yang sama muncul dan halaman tidak tertutup, sehingga pengguna tidak kehilangan ketikannya.
+
+![Pesan judul kosong saat menambah catatan](screenshots/pesan-judul-kosong.png)
+
+![Pesan saat penyimpanan perubahan ditolak](screenshots/pesan-simpan-ditolak.png)
+
+---
+
 ### Catatan
 
 Folder ini adalah salinan project Minggu 8 ditambah fitur pencarian, sesuai persiapan codelab yaitu menambah satu fitur kecil pada project yang sudah lolos review, bukan membuat project baru.
