@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/failures.dart';
 import '../../../../data/local/db.dart';
 import '../../data/repositories/note_repository_impl.dart';
 import '../../domain/entities/note.dart';
@@ -44,15 +45,18 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
     return result.notes;
   }
 
-  Future<void> add({required String title, String body = ''}) async {
+  /// Menambah catatan. Mengembalikan `Failure` alih-alih melempar, supaya UI
+  /// bisa menampilkan pesan tanpa `try/catch` dan tanpa menebak tipe error.
+  Future<Failure?> add({required String title, String body = ''}) async {
     final result = await ref
         .read(addNoteProvider)
         .call(title: title, body: body);
-    if (result.failure != null) throw result.failure!;
+    if (result.failure != null) return result.failure;
     ref.invalidateSelf();
+    return null;
   }
 
-  Future<void> updateNote({
+  Future<Failure?> updateNote({
     required Note note,
     required String title,
     required String body,
@@ -60,22 +64,27 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
     final result = await ref
         .read(updateNoteProvider)
         .call(note: note, title: title, body: body);
-    if (result.failure != null) throw result.failure!;
+    if (result.failure != null) return result.failure;
     ref.invalidateSelf();
+    return null;
   }
 
-  Future<void> remove(int id) async {
+  Future<Failure?> remove(int id) async {
     final result = await _repo.deleteNote(id);
-    if (result.failure != null) throw result.failure!;
+    if (result.failure != null) return result.failure;
     ref.invalidateSelf();
+    return null;
   }
 
   /// Kirim antrean lewat use case, lalu muat ulang daftar.
-  Future<int> sync() async {
+  ///
+  /// Mengembalikan jumlah yang terkirim beserta `Failure` bila antrean gagal
+  /// dimuat — pemanggil tidak perlu menebak dari angka nol.
+  Future<({int synced, Failure? failure})> sync() async {
     final result = await ref.read(syncNotesProvider).call();
-    if (result.failure != null) throw result.failure!;
+    if (result.failure != null) return (synced: 0, failure: result.failure);
     ref.invalidateSelf();
-    return result.synced;
+    return (synced: result.synced, failure: null);
   }
 }
 

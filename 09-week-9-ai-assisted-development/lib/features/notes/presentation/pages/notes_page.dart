@@ -72,9 +72,18 @@ class NotesPage extends ConsumerWidget {
                   final id = note.id;
                   if (id != null) context.push('/note/$id');
                 },
-                onDelete: (note) {
+                onDelete: (note) async {
                   final id = note.id;
-                  if (id != null) ref.read(notesProvider.notifier).remove(id);
+                  if (id == null) return;
+                  final messenger = ScaffoldMessenger.of(context);
+                  final failure = await ref
+                      .read(notesProvider.notifier)
+                      .remove(id);
+                  if (failure != null) {
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(failure.message)),
+                    );
+                  }
                 },
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -92,6 +101,10 @@ class NotesPage extends ConsumerWidget {
   }
 
   Future<void> _addNote(BuildContext context, WidgetRef ref) async {
+    // Diambil SEBELUM await: setelah dialog ditutup, context bisa sudah tidak
+    // valid untuk membaca ScaffoldMessenger.
+    final messenger = ScaffoldMessenger.of(context);
+
     // `title` hidup di scope METHOD, bukan di dalam build(): kalau ditaruh di
     // dalam, keyboard yang muncul akan me-rebuild dialog dan mengosongkannya.
     var title = '';
@@ -118,8 +131,14 @@ class NotesPage extends ConsumerWidget {
       ),
     );
 
-    if (result == null || result.trim().isEmpty) return;
-    await ref.read(notesProvider.notifier).add(title: result.trim());
+    if (result == null) return; // dialog dibatalkan pengguna
+
+    // Aturan judul hanya ada di domain. UI tidak memeriksa `trim().isEmpty`
+    // lagi, sehingga pesan penolakan selalu berasal dari satu tempat.
+    final failure = await ref.read(notesProvider.notifier).add(title: result);
+    if (failure != null) {
+      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+    }
   }
 
   Future<void> _sync(BuildContext context, WidgetRef ref) async {
@@ -132,9 +151,13 @@ class NotesPage extends ConsumerWidget {
       return;
     }
 
-    final synced = await ref.read(notesProvider.notifier).sync();
+    final result = await ref.read(notesProvider.notifier).sync();
     messenger.showSnackBar(
-      SnackBar(content: Text('$synced catatan tersinkron')),
+      SnackBar(
+        content: Text(
+          result.failure?.message ?? '${result.synced} catatan tersinkron',
+        ),
+      ),
     );
   }
 }
