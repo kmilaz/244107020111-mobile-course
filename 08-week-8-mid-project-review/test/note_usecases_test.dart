@@ -111,7 +111,21 @@ void main() {
 
       expect(result.ok, isFalse);
       expect(result.failure, isA<LocalFailure>());
+      expect(result.failure?.message, 'Judul catatan tidak boleh kosong');
       expect(repo.updated, isNull, reason: 'aturan ditolak sebelum simpan');
+    });
+
+    test('judul di-trim sebelum disimpan', () async {
+      final repo = RecordingNoteRepository();
+
+      final result = await UpdateNote(repo).call(
+        note: Note(id: 7, title: 'lama', updatedAt: DateTime(2020)),
+        title: '  baru  ',
+        body: '',
+      );
+
+      expect(result.ok, isTrue);
+      expect(repo.updated?.title, 'baru');
     });
 
     test('memakai waktu sekarang dan menandai dirty', () async {
