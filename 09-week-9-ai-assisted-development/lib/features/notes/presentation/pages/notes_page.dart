@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/providers.dart';
 import '../../../posts/presentation/widgets/posts_section.dart';
+import '../../domain/note_search.dart';
 import '../providers/notes_providers.dart';
-import '../widgets/note_tile.dart';
+import '../widgets/notes_list.dart';
 
 class NotesPage extends ConsumerWidget {
   const NotesPage({super.key});
@@ -15,6 +16,7 @@ class NotesPage extends ConsumerWidget {
     final notes = ref.watch(notesProvider);
     final dirtyCount = ref.watch(dirtyCountProvider);
     final forceOffline = ref.watch(forceOfflineProvider);
+    final query = ref.watch(noteQueryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -48,27 +50,33 @@ class NotesPage extends ConsumerWidget {
                 ref.read(forceOfflineProvider.notifier).set(value),
           ),
           const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              onChanged: (value) =>
+                  ref.read(noteQueryProvider.notifier).set(value),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Cari judul catatan',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+          ),
           Expanded(
             child: notes.when(
-              data: (items) => items.isEmpty
-                  ? const Center(child: Text('Belum ada catatan'))
-                  : ListView.builder(
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final note = items[index];
-                        final id = note.id;
-                        return NoteTile(
-                          note: note,
-                          onTap: id == null
-                              ? null
-                              : () => context.push('/note/$id'),
-                          onDelete: id == null
-                              ? null
-                              : () =>
-                                    ref.read(notesProvider.notifier).remove(id),
-                        );
-                      },
-                    ),
+              data: (items) => NotesList(
+                notes: filterNotesByTitle(items, query),
+                query: query,
+                onOpen: (note) {
+                  final id = note.id;
+                  if (id != null) context.push('/note/$id');
+                },
+                onDelete: (note) {
+                  final id = note.id;
+                  if (id != null) ref.read(notesProvider.notifier).remove(id);
+                },
+              ),
               loading: () => const Center(child: CircularProgressIndicator()),
               // Pesannya sudah ramah: layer data mengubah exception menjadi
               // Failure, dan Failure.toString() = pesannya.

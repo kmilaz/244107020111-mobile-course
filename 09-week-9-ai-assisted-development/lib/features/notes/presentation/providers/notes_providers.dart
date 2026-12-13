@@ -79,6 +79,21 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
   }
 }
 
+/// Query pencarian judul catatan.
+///
+/// State presentasi murni: tidak menyentuh database. Penyaringan dilakukan
+/// `filterNotesByTitle` di domain, bukan di widget.
+final noteQueryProvider = NotifierProvider<NoteQueryNotifier, String>(
+  NoteQueryNotifier.new,
+);
+
+class NoteQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void set(String value) => state = value;
+}
+
 /// Jumlah catatan belum tersinkron.
 ///
 /// Dihitung dari daftar yang sama (`notesProvider`), bukan query kedua ke
