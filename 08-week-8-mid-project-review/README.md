@@ -21,10 +21,11 @@ Menilai kesiapan project paruh semester tanpa menambah fitur besar: merapikan ri
 
 | Issue | Branch | PR | Status |
 | --- | --- | --- | --- |
-| Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) sudah dibuat, PR menyusul setelah push | Siap review |
-| Import lintas fitur di `notes_page.dart` | belum dibuat | belum ada | Terbuka, paruh kedua |
-| Kegagalan simpan dan sync tidak ditampilkan | belum dibuat | belum ada | Terbuka, paruh kedua |
-| `SyncNotes` menelan kegagalan per catatan | belum dibuat | belum ada | Terbuka, paruh kedua |
+| [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | PR menyusul setelah push | Siap review |
+| [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) Kegagalan simpan dan sync tidak ditampilkan ke pengguna | belum ada | belum ada | Terbuka, paruh kedua |
+| [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) Aturan judul kosong diduplikasi di UI | belum ada | belum ada | Terbuka, paruh kedua |
+| [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) Import lintas fitur: presentation notes mengimpor presentation posts | belum ada | belum ada | Terbuka, paruh kedua |
+| [#5](https://github.com/kmilaz/244107020111-mobile-course/issues/5) `SyncNotes` menelan kegagalan per catatan | belum ada | belum ada | Terbuka, paruh kedua |
 
 Rincian temuan terbuka ada di `docs/review-checklist.md` bagian 4.
 
