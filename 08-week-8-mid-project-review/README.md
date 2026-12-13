@@ -13,15 +13,15 @@ Menilai kesiapan project paruh semester tanpa menambah fitur besar: merapikan ri
 | `domain` steril dari framework | Lolos | 0 hasil pencarian `package:flutter\|dio\|sqflite\|shared_preferences` pada 10 berkas domain |
 | `flutter analyze` | Lolos | `No issues found!` |
 | `dart format --set-exit-if-changed lib test` | Lolos | `Formatted 34 files (0 changed)` |
-| `flutter test` | Lolos | 14 test lulus di `feat/notes-title-validation`, 13 test di `develop` |
+| `flutter test` | Lolos | 15 test lulus di `feat/notes-title-validation`, 13 test di `develop` |
 | PR kecil di-merge lewat review | Belum | PR disiapkan di branch `feat/notes-title-validation`, menunggu push dan reviewer |
-| Komentar review ditindaklanjuti | Belum | menunggu sesi review sejawat |
+| Komentar review ditindaklanjuti | Sebagian | 1 temuan test diterapkan di PR, 3 temuan menjadi issue lanjutan; rekap di `docs/review-sejawat.md` |
 
 ### Peta issue dan PR
 
 | Issue | Branch | PR | Status |
 | --- | --- | --- | --- |
-| Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | dibuka setelah `git push`, target `develop` | Siap review |
+| Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) sudah dibuat, PR menyusul setelah push | Siap review |
 | Import lintas fitur di `notes_page.dart` | belum dibuat | belum ada | Terbuka, paruh kedua |
 | Kegagalan simpan dan sync tidak ditampilkan | belum dibuat | belum ada | Terbuka, paruh kedua |
 | `SyncNotes` menelan kegagalan per catatan | belum dibuat | belum ada | Terbuka, paruh kedua |
@@ -51,7 +51,7 @@ Bukti sebelum dan sesudah perbaikan:
 | --- | --- |
 | `screenshots/bug-judul-kosong.png` — judul kosong tersimpan, SnackBar `Tersimpan lokal` muncul | `screenshots/sesudah-perbaikan.png` — penyimpanan ditolak, halaman tetap di tempat |
 
-**Bukti test.** Test `menolak judul kosong tanpa menyentuh repository` gagal pada kode sebelum perbaikan dan lulus setelahnya. Jumlah test naik dari 13 menjadi 14.
+**Bukti test.** Test `menolak judul kosong tanpa menyentuh repository` gagal pada kode sebelum perbaikan dan lulus setelahnya. Jumlah test naik dari 13 menjadi 15.
 
 ### Fitur utama
 
@@ -91,9 +91,12 @@ flutter run
 ├── test/                    # test domain, format, provider, dan sync
 ├── docs/
 │   ├── review-checklist.md  # audit riwayat, kesiapan, checklist reviewer
-│   └── ai-review-vs-keputusan.md
+│   ├── ai-review-vs-keputusan.md
+│   └── review-sejawat.md
 ├── screenshots/
-│   └── status-paruh-semester.png
+│   ├── status-paruh-semester.png
+│   ├── bug-judul-kosong.png
+│   └── sesudah-perbaikan.png
 └── README.md
 ```
 
@@ -109,7 +112,7 @@ $ dart format --set-exit-if-changed lib test
 Formatted 34 files (0 changed) in 0.12 seconds.
 
 $ flutter test
-00:00 +14: All tests passed!
+00:00 +15: All tests passed!
 ```
 
 CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push ke `develop`, lewat `.github/workflows/ci.yml`.
@@ -122,6 +125,7 @@ CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push
 
 - `docs/review-checklist.md` — audit riwayat, tabel penulisan ulang commit, kesiapan tengah semester, temuan terbuka, checklist reviewer.
 - `docs/ai-review-vs-keputusan.md` — prompt review AI, lima temuan, bukti verifikasi, dan keputusan akhir.
+- `docs/review-sejawat.md` — rekap sesi review, lima temuan reviewer, dan keputusan approve.
 
 ### Catatan
 
