@@ -78,13 +78,15 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
 
   /// Kirim antrean lewat use case, lalu muat ulang daftar.
   ///
-  /// Mengembalikan jumlah yang terkirim beserta `Failure` bila antrean gagal
-  /// dimuat — pemanggil tidak perlu menebak dari angka nol.
-  Future<({int synced, Failure? failure})> sync() async {
+  /// Mengembalikan jumlah terkirim dan jumlah gagal beserta `Failure` bila
+  /// antrean gagal dimuat — pemanggil tidak perlu menebak dari angka nol.
+  Future<({int synced, int failed, Failure? failure})> sync() async {
     final result = await ref.read(syncNotesProvider).call();
-    if (result.failure != null) return (synced: 0, failure: result.failure);
+    if (result.failure != null) {
+      return (synced: 0, failed: 0, failure: result.failure);
+    }
     ref.invalidateSelf();
-    return (synced: result.synced, failure: null);
+    return (synced: result.synced, failed: result.failed, failure: null);
   }
 }
 

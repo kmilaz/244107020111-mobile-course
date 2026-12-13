@@ -152,13 +152,12 @@ class NotesPage extends ConsumerWidget {
     }
 
     final result = await ref.read(notesProvider.notifier).sync();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          result.failure?.message ?? '${result.synced} catatan tersinkron',
-        ),
-      ),
-    );
+    final message =
+        result.failure?.message ??
+        (result.failed == 0
+            ? '${result.synced} catatan tersinkron'
+            : '${result.synced} tersinkron, ${result.failed} gagal');
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
