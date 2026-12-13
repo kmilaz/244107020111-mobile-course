@@ -5,13 +5,18 @@ on:
   push:
     branches: [develop]
 
-defaults:
-  run:
-    working-directory: 08-week-8-mid-project-review
-
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      # Satu folder gagal tidak menghentikan pemeriksaan folder lain, supaya
+      # hasil kedua portofolio terlihat sekaligus.
+      fail-fast: false
+      matrix:
+        folder:
+          - 08-week-8-mid-project-review
+          - 09-week-9-ai-assisted-development
+    name: verify (${{ matrix.folder }})
     steps:
       - uses: actions/checkout@v4
 
@@ -25,16 +30,20 @@ jobs:
           cache: true
 
       - name: Ambil dependency
+        working-directory: ${{ matrix.folder }}
         run: flutter pub get
 
       # `--output=none` mencegah CI menulis ulang berkas. CI hanya memeriksa,
       # perbaikan format tetap tanggung jawab author di mesinnya. Cakupan dibatasi
       # ke `lib test` supaya `build/` milik Gradle tidak ikut dipindai.
       - name: Periksa format
+        working-directory: ${{ matrix.folder }}
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analisis statis
+        working-directory: ${{ matrix.folder }}
         run: flutter analyze
 
       - name: Test
+        working-directory: ${{ matrix.folder }}
         run: flutter test
