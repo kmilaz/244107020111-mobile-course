@@ -27,6 +27,9 @@ class FakeNoteRepository implements NoteRepository {
   /// Mencatat id mana saja yang ditandai bersih — bukti penandaan PER BARIS.
   final List<int> syncedIds = [];
 
+  /// Id yang sengaja gagal ditandai bersih, untuk menguji laporan kegagalan.
+  final Set<int> failSyncIds = {};
+
   @override
   Future<({List<Note> notes, Failure? failure})> fetchNotes() async {
     if (throwError) throw Exception('db locked (simulasi)');
@@ -86,6 +89,9 @@ class FakeNoteRepository implements NoteRepository {
 
   @override
   Future<({bool ok, Failure? failure})> markSynced(int id) async {
+    if (failSyncIds.contains(id)) {
+      return (ok: false, failure: const LocalFailure('server menolak'));
+    }
     syncedIds.add(id);
     final index = _items.indexWhere((item) => item.id == id);
     if (index == -1) return (ok: true, failure: null);
@@ -277,5 +283,28 @@ void main() {
 
     expect(result.failure, isNull);
     expect(result.synced, 1);
+  });
+
+  test('sync melaporkan jumlah gagal dan tidak menandai bersih', () async {
+    final repo = FakeNoteRepository(
+      items: [
+        Note(id: 1, title: 'a', updatedAt: DateTime(2026, 12, 13), dirty: true),
+        Note(id: 2, title: 'b', updatedAt: DateTime(2026, 12, 13), dirty: true),
+      ],
+    )..failSyncIds.add(2);
+    final container = ProviderContainer(
+      overrides: [noteRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+    await container.read(notesProvider.future);
+
+    final result = await container.read(notesProvider.notifier).sync();
+
+    expect(result.failure, isNull);
+    expect(result.synced, 1);
+    expect(result.failed, 1);
+    expect(repo.syncedIds, [
+      1,
+    ], reason: 'yang gagal tidak boleh ditandai bersih');
   });
 }
