@@ -3,13 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/providers.dart';
-import '../../../posts/presentation/widgets/posts_section.dart';
 import '../../domain/note_search.dart';
 import '../providers/notes_providers.dart';
 import '../widgets/notes_list.dart';
 
 class NotesPage extends ConsumerWidget {
-  const NotesPage({super.key});
+  const NotesPage({super.key, this.footer});
+
+  /// Widget tambahan di bawah daftar catatan.
+  ///
+  /// Dirakit oleh router sebagai *composition root*, bukan diimpor di sini:
+  /// dengan begitu fitur notes tidak bergantung pada fitur posts, dan halaman
+  /// ini tetap bisa dipakai tanpa bagian bawah sama sekali.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,9 +98,10 @@ class NotesPage extends ConsumerWidget {
               error: (error, _) => Center(child: Text('$error')),
             ),
           ),
-          const Divider(height: 1),
-          // Seluruh isi fitur posts ditangani widget-nya sendiri.
-          const Expanded(child: PostsSection()),
+          if (footer != null) ...[
+            const Divider(height: 1),
+            Expanded(child: footer!),
+          ],
         ],
       ),
     );
