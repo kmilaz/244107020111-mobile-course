@@ -47,11 +47,11 @@ Working tree bersih saat audit: `git status` tanpa keluaran.
 | README memuat status, peta issue/PR, cara menjalankan | `README.md` folder ini | Lolos |
 | Screenshot tersedia | `screenshots/status-paruh-semester.png` | Lolos |
 | PR kecil di-merge lewat review sejawat | PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) di-merge ke `develop` dengan squash pada 13 Desember 2026 | Lolos |
-| Komentar review ditindaklanjuti | 1 temuan test diterapkan, 3 temuan menjadi issue #2–#4, 1 saran ditolak; rekap di `docs/review-sejawat.md` | Lolos |
+| Komentar review ditindaklanjuti | 5 temuan: 1 diterapkan di PR #6, 3 ditutup lewat PR #8, #9, dan #10, 1 ditolak beralasan; rekap di `docs/review-sejawat.md` | Lolos |
 
-## 4. Temuan terbuka (dicatat, belum dikerjakan)
+## 4. Temuan terbuka saat review
 
-Bukan bagian PR minggu ini, tetapi harus masuk peta issue paruh kedua:
+Ketiganya bukan bagian PR minggu 8. Semuanya sudah dikerjakan pada aplikasi minggu 9 lewat PR #8, #9, dan #10, sehingga tidak ada lagi temuan terbuka di folder itu:
 
 1. **Import lintas fitur di presentation.** `notes_page.dart:6` mengimpor `posts/presentation/widgets/posts_section.dart`. Catatan minggu 7 menyebut fitur berkomunikasi lewat rute, bukan saling mengimpor. Perbaikan yang mungkin: komposisi `NotesSection` dan `PostsSection` naik ke satu halaman rumah.
 2. **Kegagalan simpan/sync tidak ditampilkan.** `notes_page.dart` memanggil `sync()` dan `note_detail_page.dart` memanggil `updateNote()` tanpa menangkap `Failure`; notifier melempar, sehingga kegagalan menjadi unhandled error dan SnackBar sukses bisa tetap muncul.
@@ -65,7 +65,7 @@ Jalankan sendiri, jangan percaya klaim author:
 
 - [ ] `git fetch origin && git checkout feat/notes-title-validation`, lalu `flutter pub get`
 - [ ] `flutter analyze`, `dart format --set-exit-if-changed lib test`, dan `flutter test` di folder `08-week-8-mid-project-review`
-- [ ] Uji manual: buka catatan, kosongkan judul, tekan Simpan. Penyimpanan harus ditolak dan halaman tetap terbuka. Pesan error di UI memang belum tampil — itu temuan terbuka nomor 2, jadi jangan dianggap bug baru.
+- [ ] Uji manual: buka catatan, kosongkan judul, tekan Simpan. Penyimpanan harus ditolak dan halaman tetap terbuka. Saat PR #6 direview, pesan error belum tampil; penanganannya baru masuk lewat PR #8.
 - [ ] Tempel minimal 5 komentar: 2 kebenaran (null, state, error path, edge case), 1 arsitektur (import lintas layer, DI bocor, model bocor ke UI), 1 test (kasus sukses/gagal kurang), 1 keterbacaan.
 - [ ] Setiap komentar memakai pola observasi → dampak → usulan konkret.
 - [ ] Beri keputusan: **Approve** atau **Request changes**.
@@ -75,7 +75,8 @@ Jalankan sendiri, jangan percaya klaim author:
 | Komentar reviewer | Tindak lanjut | Status |
 | --- | --- | --- |
 | T1 — test regresi tidak memeriksa pesan kegagalan dan jalur trim | Diterapkan di PR #6: assertion pesan dan kasus `'  baru  '` menjadi `'baru'` | Selesai, sudah di `develop` |
-| K1 — kegagalan simpan tidak sampai ke pengguna | Diterima, dibuka sebagai [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) | Terbuka |
-| K2 — aturan judul diduplikasi di UI | Diterima, dibuka sebagai [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) | Terbuka |
-| A1 — import lintas fitur di `notes_page.dart` | Diterima, dibuka sebagai [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) | Terbuka |
+| K1 — kegagalan simpan tidak sampai ke pengguna | [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) ditutup oleh PR [#8](https://github.com/kmilaz/244107020111-mobile-course/pull/8) | Selesai |
+| K2 — aturan judul diduplikasi di UI | [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) ditutup oleh PR [#8](https://github.com/kmilaz/244107020111-mobile-course/pull/8) | Selesai |
+| A1 — import lintas fitur di `notes_page.dart` | [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) ditutup oleh PR [#10](https://github.com/kmilaz/244107020111-mobile-course/pull/10) | Selesai |
+| F3 — `SyncNotes` menelan kegagalan per catatan (dari review AI) | [#5](https://github.com/kmilaz/244107020111-mobile-course/issues/5) ditutup oleh PR [#9](https://github.com/kmilaz/244107020111-mobile-course/pull/9) | Selesai |
 | S1 — record dua field nullable di `note_title.dart` | Ditolak: bentuknya mengikuti kontrak repository yang dipakai seluruh layer | Selesai |

@@ -36,4 +36,4 @@ Bentuk `({nilai, failure})` sudah menjadi kontrak seluruh layer di project ini: 
 
 ## Catatan author
 
-Perubahan yang dikerjakan setelah review: T1 (test diperkuat). Perubahan yang sengaja tidak dikerjakan di PR ini: K1, K2, A1, karena masing-masing membutuhkan perubahan UI dan widget test yang bukan bagian dari satu aturan domain ini.
+Perubahan yang dikerjakan setelah review: T1 (test diperkuat). K1, K2, dan A1 sengaja tidak dikerjakan di PR ini karena membutuhkan perubahan UI dan widget test yang bukan bagian dari satu aturan domain. Ketiganya, bersama F3, sudah ditutup setelahnya lewat PR #8, #9, dan #10 di folder minggu 9.
