@@ -131,6 +131,6 @@ Tiga catatan dibuat di emulator Android (Rapat kampus, Belanja sayur, Belanja bu
 
 ### Catatan
 
-Folder ini adalah salinan project Minggu 8 ditambah fitur pencarian, sesuai persiapan codelab: menambah satu fitur kecil pada project yang sudah lolos review, bukan membuat project baru.
+Folder ini adalah salinan project Minggu 8 ditambah fitur pencarian, sesuai persiapan codelab yaitu menambah satu fitur kecil pada project yang sudah lolos review, bukan membuat project baru.
 
-Kotak pencarian belum punya tombol hapus isi; pengguna menghapus query dengan keyboard. Itu bukan bagian tugas minggu ini dan bisa menjadi issue terpisah bila diperlukan.
+Kotak pencarian belum punya tombol hapus isi sehingga pengguna menghapus query dengan keyboard. Itu bukan bagian tugas minggu ini dan bisa menjadi issue terpisah bila diperlukan.
