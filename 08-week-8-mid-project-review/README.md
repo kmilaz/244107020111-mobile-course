@@ -14,14 +14,14 @@ Menilai kesiapan project paruh semester tanpa menambah fitur besar: merapikan ri
 | `flutter analyze` | Lolos | `No issues found!` |
 | `dart format --set-exit-if-changed lib test` | Lolos | `Formatted 34 files (0 changed)` |
 | `flutter test` | Lolos | 15 test lulus di `feat/notes-title-validation`, 13 test di `develop` |
-| PR kecil di-merge lewat review | Belum | PR disiapkan di branch `feat/notes-title-validation`, menunggu push dan reviewer |
+| PR kecil di-merge lewat review | Belum | PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) terbuka, CI hijau, menunggu approval akun kedua |
 | Komentar review ditindaklanjuti | Sebagian | 1 temuan test diterapkan di PR, 3 temuan menjadi issue lanjutan; rekap di `docs/review-sejawat.md` |
 
 ### Peta issue dan PR
 
 | Issue | Branch | PR | Status |
 | --- | --- | --- | --- |
-| [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | PR menyusul setelah push | Siap review |
+| [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) | Menunggu approval |
 | [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) Kegagalan simpan dan sync tidak ditampilkan ke pengguna | belum ada | belum ada | Terbuka, paruh kedua |
 | [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) Aturan judul kosong diduplikasi di UI | belum ada | belum ada | Terbuka, paruh kedua |
 | [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) Import lintas fitur: presentation notes mengimpor presentation posts | belum ada | belum ada | Terbuka, paruh kedua |
@@ -116,7 +116,7 @@ $ flutter test
 00:00 +15: All tests passed!
 ```
 
-CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push ke `develop`, lewat `.github/workflows/ci.yml`.
+CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push ke `develop`, lewat `.github/workflows/ci.yml`. Bukti: [run 49100703973](https://github.com/kmilaz/244107020111-mobile-course/actions/runs/49100703973) hijau pada commit `3177f9e`.
 
 ### Screenshot
 
@@ -130,4 +130,8 @@ CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push
 
 ### Catatan
 
-Perubahan belum di-push dan PR belum dibuka, sehingga nomor issue, nomor PR, serta komentar review sejawat belum ada. Bagian yang bergantung pada nomor tersebut diisi setelah PR dibuat.
+Branch `develop` dan `feat/notes-title-validation` sudah di-push. PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) terbuka ke `develop`, dan CI `verify` hijau (analyze, format, test) pada commit `3177f9e`.
+
+Review sudah diposting sebagai komentar review, bukan approval, karena akun yang sama tidak bisa menekan Approve pada PR-nya sendiri. Langkah tersisa: approval dari akun kedua, atau merge setelah temuan ditindaklanjuti dengan alasan yang dicatat. Setelah merge, kolom tindak lanjut di `docs/review-checklist.md` bagian 6 dan status PR di tabel atas diperbarui.
+
+CI memakai Flutter 3.47.2 yang dipatok di `.github/workflows/ci.yml`, sama dengan versi verifikasi lokal. Tanpa pin, runner memakai stable 3.50.3 yang sudah menandai `package:flutter/material.dart` deprecated dan membuat `flutter analyze` gagal.
