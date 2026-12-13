@@ -15,17 +15,17 @@ Menilai kesiapan project paruh semester tanpa menambah fitur besar: merapikan ri
 | `dart format --set-exit-if-changed lib test` | Lolos | `Formatted 34 files (0 changed)` |
 | `flutter test` | Lolos | 15 test lulus |
 | PR kecil di-merge lewat review | Lolos | PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) di-merge ke `develop` dengan squash pada 13 Desember 2026 |
-| Komentar review ditindaklanjuti | Lolos | 5 temuan: 1 diterapkan di PR, 3 menjadi issue #2–#4, 1 ditolak dengan alasan; rekap di `docs/review-sejawat.md` |
+| Komentar review ditindaklanjuti | Lolos | 5 temuan: 1 diterapkan di PR #6, 3 ditutup lewat PR #8, #9, dan #10, 1 ditolak beralasan; rekap di `docs/review-sejawat.md` |
 
 ### Peta issue dan PR
 
 | Issue | Branch | PR | Status |
 | --- | --- | --- | --- |
 | [#1](https://github.com/kmilaz/244107020111-mobile-course/issues/1) Judul catatan bisa dikosongkan saat mengubah catatan | `feat/notes-title-validation` | [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) di-merge | Selesai, issue tertutup otomatis |
-| [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) Kegagalan simpan dan sync tidak ditampilkan ke pengguna | belum ada | belum ada | Terbuka, paruh kedua |
-| [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) Aturan judul kosong diduplikasi di UI | belum ada | belum ada | Terbuka, paruh kedua |
-| [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) Import lintas fitur: presentation notes mengimpor presentation posts | belum ada | belum ada | Terbuka, paruh kedua |
-| [#5](https://github.com/kmilaz/244107020111-mobile-course/issues/5) `SyncNotes` menelan kegagalan per catatan | belum ada | belum ada | Terbuka, paruh kedua |
+| [#2](https://github.com/kmilaz/244107020111-mobile-course/issues/2) Kegagalan simpan dan sync tidak ditampilkan ke pengguna | `fix/notes-failures` | [#8](https://github.com/kmilaz/244107020111-mobile-course/pull/8) di-merge | Selesai, dikerjakan di folder minggu 9 |
+| [#3](https://github.com/kmilaz/244107020111-mobile-course/issues/3) Aturan judul kosong diduplikasi di UI | `fix/notes-failures` | [#8](https://github.com/kmilaz/244107020111-mobile-course/pull/8) di-merge | Selesai, dikerjakan di folder minggu 9 |
+| [#4](https://github.com/kmilaz/244107020111-mobile-course/issues/4) Import lintas fitur: presentation notes mengimpor presentation posts | `refactor/notes-footer` | [#10](https://github.com/kmilaz/244107020111-mobile-course/pull/10) di-merge | Selesai, dikerjakan di folder minggu 9 |
+| [#5](https://github.com/kmilaz/244107020111-mobile-course/issues/5) `SyncNotes` menelan kegagalan per catatan | `fix/sync-report` | [#9](https://github.com/kmilaz/244107020111-mobile-course/pull/9) di-merge | Selesai, dikerjakan di folder minggu 9 |
 
 Rincian temuan terbuka ada di `docs/review-checklist.md` bagian 4.
 
@@ -44,7 +44,7 @@ dart format --set-exit-if-changed lib test
 flutter test
 ```
 
-Uji manual di emulator: buka catatan, kosongkan judul, tekan Simpan. Data tidak tersimpan dan halaman detail tetap terbuka, tanpa crash. Pesan `Judul catatan tidak boleh kosong` belum tampil di UI karena kegagalan `Failure` dari notifier belum ditangani — tercatat sebagai issue terbuka di `docs/review-checklist.md` bagian 4.
+Uji manual di emulator: buka catatan, kosongkan judul, tekan Simpan. Data tidak tersimpan dan halaman detail tetap terbuka, tanpa crash. Pesan `Judul catatan tidak boleh kosong` belum tampil saat PR #6 direview karena kegagalan `Failure` dari notifier belum ditangani. Penanganannya masuk lewat PR #8 di folder minggu 9.
 
 Bukti sebelum dan sesudah perbaikan:
 
@@ -145,6 +145,8 @@ CI menjalankan tiga pemeriksaan yang sama pada setiap Pull Request dan pada push
 ### Catatan
 
 PR [#6](https://github.com/kmilaz/244107020111-mobile-course/pull/6) sudah di-merge ke `develop` dengan squash (commit `5890526`), dan issue #1 tertutup otomatis karena `develop` kini menjadi default branch. Branch fitur sudah dihapus dari lokal dan origin.
+
+Empat issue lanjutan (#2 sampai #5) ditutup setelah aplikasi minggu 9 dikerjakan, lewat PR #8, #9, dan #10. Folder ini tetap menjadi arsip keadaan minggu 8, sedangkan perbaikan kodenya ada di `09-week-9-ai-assisted-development/`.
 
 Batasan yang tetap tercatat: approval formal di GitHub tidak bisa diberikan oleh akun yang sama dengan author, sehingga keputusan review dicatat sebagai komentar review di PR dan rekap di `docs/review-sejawat.md`.
 
