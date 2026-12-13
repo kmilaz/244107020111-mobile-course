@@ -12,11 +12,17 @@ import 'package:mobile_week_9/features/notes/presentation/providers/notes_provid
 /// Tidak ada `openDb` dan tidak ada plugin — seluruh domain bisa diuji di VM
 /// biasa tanpa emulator.
 class FakeNoteRepository implements NoteRepository {
-  FakeNoteRepository({List<Note> items = const [], this.throwError = false})
-    : _items = [...items];
+  FakeNoteRepository({
+    List<Note> items = const [],
+    this.throwError = false,
+    this.failWrites = false,
+  }) : _items = [...items];
 
   final List<Note> _items;
   final bool throwError;
+
+  /// Membuat insert, update, dan delete mengembalikan `Failure`, bukan melempar.
+  final bool failWrites;
 
   /// Mencatat id mana saja yang ditandai bersih — bukti penandaan PER BARIS.
   final List<int> syncedIds = [];
@@ -37,6 +43,9 @@ class FakeNoteRepository implements NoteRepository {
 
   @override
   Future<({Note? note, Failure? failure})> insertNote(Note note) async {
+    if (failWrites) {
+      return (note: null, failure: const LocalFailure('database penuh'));
+    }
     final stored = Note(
       id: _items.length + 1,
       title: note.title,
@@ -50,6 +59,9 @@ class FakeNoteRepository implements NoteRepository {
 
   @override
   Future<({bool ok, Failure? failure})> updateNote(Note note) async {
+    if (failWrites) {
+      return (ok: false, failure: const LocalFailure('database penuh'));
+    }
     final index = _items.indexWhere((item) => item.id == note.id);
     if (index != -1) _items[index] = note;
     return (ok: true, failure: null);
@@ -57,6 +69,9 @@ class FakeNoteRepository implements NoteRepository {
 
   @override
   Future<({bool ok, Failure? failure})> deleteNote(int id) async {
+    if (failWrites) {
+      return (ok: false, failure: const LocalFailure('database penuh'));
+    }
     _items.removeWhere((item) => item.id == id);
     return (ok: true, failure: null);
   }
@@ -171,5 +186,96 @@ void main() {
       container.read(notesProvider.future),
       throwsA(isA<Exception>()),
     );
+  });
+
+  test('add mengembalikan Failure tanpa melempar saat judul kosong', () async {
+    final container = ProviderContainer(
+      overrides: [
+        noteRepositoryProvider.overrideWithValue(FakeNoteRepository()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(notesProvider.future);
+
+    final failure = await container
+        .read(notesProvider.notifier)
+        .add(title: '   ');
+
+    expect(failure?.message, 'Judul catatan tidak boleh kosong');
+    expect(container.read(notesProvider).value, isEmpty);
+  });
+
+  test(
+    'updateNote mengembalikan Failure tanpa melempar saat judul kosong',
+    () async {
+      final note = Note(
+        id: 1,
+        title: 'lama',
+        updatedAt: DateTime(2026, 12, 13),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          noteRepositoryProvider.overrideWithValue(
+            FakeNoteRepository(items: [note]),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(notesProvider.future);
+
+      final failure = await container
+          .read(notesProvider.notifier)
+          .updateNote(note: note, title: '  ', body: '');
+
+      expect(failure?.message, 'Judul catatan tidak boleh kosong');
+    },
+  );
+
+  test('kegagalan repository dikembalikan, bukan dilempar', () async {
+    final container = ProviderContainer(
+      overrides: [
+        noteRepositoryProvider.overrideWithValue(
+          FakeNoteRepository(failWrites: true),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(notesProvider.future);
+
+    final addFailure = await container
+        .read(notesProvider.notifier)
+        .add(title: 'baru');
+    final removeFailure = await container
+        .read(notesProvider.notifier)
+        .remove(99);
+
+    expect(addFailure?.message, 'database penuh');
+    expect(removeFailure?.message, 'database penuh');
+  });
+
+  test('sync mengembalikan jumlah dan failure secara eksplisit', () async {
+    final container = ProviderContainer(
+      overrides: [
+        noteRepositoryProvider.overrideWithValue(
+          FakeNoteRepository(
+            items: [
+              Note(
+                id: 1,
+                title: 'a',
+                updatedAt: DateTime(2026, 12, 13),
+                dirty: true,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(notesProvider.future);
+
+    final result = await container.read(notesProvider.notifier).sync();
+
+    expect(result.failure, isNull);
+    expect(result.synced, 1);
   });
 }

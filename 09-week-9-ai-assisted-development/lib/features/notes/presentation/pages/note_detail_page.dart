@@ -128,13 +128,18 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
 
     // Aturan `updatedAt = now` dan `dirty = true` sekarang ada di use case
     // UpdateNote, bukan di widget ini.
-    await ref
+    final failure = await ref
         .read(notesProvider.notifier)
         .updateNote(
           note: note,
           title: _titleController.text,
           body: _bodyController.text,
         );
+
+    if (failure != null) {
+      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      return;
+    }
 
     // Dua provider berbeda: notesProvider (daftar) dan noteByIdProvider (detail).
     ref.invalidate(noteByIdProvider(id));
@@ -146,8 +151,13 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   }
 
   Future<void> _delete(int id) async {
+    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
-    await ref.read(notesProvider.notifier).remove(id);
+    final failure = await ref.read(notesProvider.notifier).remove(id);
+    if (failure != null) {
+      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      return;
+    }
     ref.invalidate(noteByIdProvider(id));
     router.pop();
   }
