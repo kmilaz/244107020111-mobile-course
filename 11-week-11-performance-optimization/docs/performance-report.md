@@ -66,11 +66,15 @@ Heap Snapshot diambil dari DevTools yang sama, tab Memory lalu sub-tab Diff Snap
 
 Dibandingkan dengan `Diff with: main-1`, snapshot kedua bertambah 0,1 MB, dan yang bertambah hanya kelas framework: `Matrix4` +20 instance (+3,4 KB), `ProviderDirectory` +1, `$ProviderPointer` +1, `$FutureProviderElement` +1, dan `ProviderProviderSubscription` +1. Jumlah instance `Post` tetap 100 di kedua snapshot, dan `PostsState` tetap 2. Tidak ada kelas milik aplikasi yang naik, jadi bukti ini sejalan dengan angka `dumpsys meminfo`: pertumbuhan berasal dari pemanasan cache framework, bukan dari objek data yang menumpuk.
 
+![Snapshot tunggal DevTools tanpa perbandingan](screenshots/devtools-heap-snapshot-plain.png)
+
+Gambar pertama adalah tampilan snapshot tunggal apa adanya, dengan `Diff with: -`. Tabelnya mengurutkan kelas menurut retained size, dan kelas milik aplikasi muncul di baris atas: `PostsState` 2 instance dan `Post` 100 instance, sesuai isi daftar catatan di layar.
+
 ![Diff dua Heap Snapshot DevTools](screenshots/devtools-heap-snapshot.png)
 
 ## Tangkapan DevTools
 
-Dua tangkapan berhasil diambil dari build yang sama, keduanya lewat Chrome DevTools Protocol pada sesi `flutter run --profile`: `screenshots/devtools-performance-after.png` dari tab Performance dan `screenshots/devtools-heap-snapshot.png` dari tab Memory. DevTools versi ini merender UI-nya di kanvas Flutter, jadi tab dibuka lewat rute `/devtools/performance` dan `/devtools/memory`, lalu kontrol kecil seperti tombol snapshot diklik memakai koordinat yang diukur dari tangkapan layar.
+Tiga tangkapan berhasil diambil dari build yang sama, semuanya lewat Chrome DevTools Protocol pada sesi `flutter run --profile`: `screenshots/devtools-performance-after.png` dari tab Performance, serta `screenshots/devtools-heap-snapshot-plain.png` dan `screenshots/devtools-heap-snapshot.png` dari tab Memory. DevTools versi ini merender UI-nya di kanvas Flutter, jadi tab dibuka lewat rute `/devtools/performance` dan `/devtools/memory`, lalu kontrol kecil seperti tombol snapshot diklik memakai koordinat yang diukur dari tangkapan layar.
 
 Tangkapan Performance untuk build baseline tidak berhasil. Setelah halaman DevTools dimuat ulang untuk sesi baseline, klik sintetis tidak lagi diterima sehingga chart tidak terbentuk; percobaan dengan mode headless, fokus emulasi, dan klik berulang juga gagal. Karena itu baseline tetap memakai angka `FrameTiming` dari probe, dan pasangan gambar before/after untuk Performance belum lengkap.
 
