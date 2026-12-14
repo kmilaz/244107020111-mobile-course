@@ -17,6 +17,7 @@ jobs:
           - 08-week-8-mid-project-review
           - 09-week-9-ai-assisted-development
           - 10-week-10-ai-feature-integration
+          - 11-week-11-performance-optimization
     name: verify (${{ matrix.folder }})
     steps:
       - uses: actions/checkout@v4
