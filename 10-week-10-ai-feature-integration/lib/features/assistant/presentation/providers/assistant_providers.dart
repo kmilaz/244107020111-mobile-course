@@ -46,18 +46,16 @@ class AssistantNotifier extends Notifier<AssistantState> {
 
   /// Mengirim satu pertanyaan.
   ///
-  /// Pertanyaan divalidasi lebih dulu. Bila ditolak (kosong, terlalu panjang,
-  /// atau berisi data pribadi), teks pengguna **tidak** dimasukkan ke riwayat —
-  /// supaya data sensitif tidak tersimpan di layar maupun di log.
-  Future<void> send(String raw) async {
-    if (state.sending) return;
+  /// Mengembalikan `Failure` bila pertanyaan ditolak sebelum dikirim (kosong,
+  /// terlalu panjang, atau berisi data pribadi). Teks yang ditolak tidak
+  /// dimasukkan ke riwayat — supaya data sensitif tidak tersimpan di layar —
+  /// dan halaman menampilkan pesannya lewat SnackBar.
+  Future<Failure?> send(String raw) async {
+    if (state.sending) return null;
 
     final normalized = normalizeQuestion(raw);
     final question = normalized.question;
-    if (question == null) {
-      _appendError(normalized.failure!.message);
-      return;
-    }
+    if (question == null) return normalized.failure;
 
     state = state.copyWith(
       sending: true,
@@ -68,6 +66,7 @@ class AssistantNotifier extends Notifier<AssistantState> {
     );
 
     await _ask(question);
+    return null;
   }
 
   /// Mengulang pertanyaan terakhir tanpa menambah bubble pengguna baru.
@@ -99,6 +98,7 @@ class AssistantNotifier extends Notifier<AssistantState> {
             role: ChatRole.assistant,
             text: result.failure!.message,
             isError: true,
+            canRetry: canRetryFailure(result.failure),
           )
         : ChatMessage(role: ChatRole.assistant, text: result.answer ?? '');
 
@@ -118,14 +118,5 @@ class AssistantNotifier extends Notifier<AssistantState> {
   Future<int> usedToday() async {
     final prefs = await SharedPreferences.getInstance();
     return QuotaStoreImpl(prefs).usedToday();
-  }
-
-  void _appendError(String message) {
-    state = state.copyWith(
-      messages: [
-        ...state.messages,
-        ChatMessage(role: ChatRole.assistant, text: message, isError: true),
-      ],
-    );
   }
 }

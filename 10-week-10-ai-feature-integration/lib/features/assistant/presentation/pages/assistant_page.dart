@@ -19,6 +19,11 @@ class AssistantPage extends ConsumerStatefulWidget {
 class _AssistantPageState extends ConsumerState<AssistantPage> {
   final _controller = TextEditingController();
 
+  /// Pesan penolakan validasi. Ditampilkan di atas kolom input, bukan sebagai
+  /// SnackBar, karena SnackBar menutupi kolom input saat keyboard terbuka
+  /// sehingga teks yang dikembalikan untuk diperbaiki tidak terlihat.
+  String? _validationError;
+
   /// Controller dialog kunci hidup selama halaman ini hidup.
   ///
   /// Kalau dibuat di dalam `_openKeyDialog` lalu langsung di-dispose setelah
@@ -36,7 +41,6 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(assistantProvider);
-    final hasError = state.messages.isNotEmpty && state.messages.last.isError;
 
     return Scaffold(
       appBar: AppBar(
@@ -57,16 +61,32 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
                 : ListView.builder(
                     padding: const EdgeInsets.all(16),
                     itemCount: state.messages.length,
-                    itemBuilder: (context, index) => _Bubble(
-                      message: state.messages[index],
-                      onRetry: index == state.messages.length - 1 && hasError
-                          ? () =>
-                                ref.read(assistantProvider.notifier).retryLast()
-                          : null,
-                    ),
+                    itemBuilder: (context, index) {
+                      final message = state.messages[index];
+                      final isLast = index == state.messages.length - 1;
+                      return _Bubble(
+                        message: message,
+                        onRetry: isLast && message.canRetry
+                            ? () => ref
+                                  .read(assistantProvider.notifier)
+                                  .retryLast()
+                            : null,
+                      );
+                    },
                   ),
           ),
           if (state.sending) const LinearProgressIndicator(minHeight: 2),
+          if (_validationError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                _validationError!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12,
+                ),
+              ),
+            ),
           SafeArea(
             top: false,
             child: Padding(
@@ -77,6 +97,11 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
                     child: TextField(
                       controller: _controller,
                       textInputAction: TextInputAction.send,
+                      onChanged: (_) {
+                        if (_validationError != null) {
+                          setState(() => _validationError = null);
+                        }
+                      },
                       onSubmitted: (_) => _send(),
                       decoration: const InputDecoration(
                         hintText: 'Tanya tentang catatanmu',
@@ -103,7 +128,18 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
   Future<void> _send() async {
     final text = _controller.text;
     _controller.clear();
-    await ref.read(assistantProvider.notifier).send(text);
+    if (_validationError != null) setState(() => _validationError = null);
+
+    final failure = await ref.read(assistantProvider.notifier).send(text);
+    if (!mounted || failure == null) return;
+
+    // Penolakan validasi tidak masuk riwayat: teks dikembalikan ke kolom input
+    // supaya pengguna bisa memperbaikinya, dan alasannya tampil tepat di atas
+    // kolom itu.
+    setState(() {
+      _controller.text = text;
+      _validationError = failure.message;
+    });
   }
 
   Future<void> _openKeyDialog() async {

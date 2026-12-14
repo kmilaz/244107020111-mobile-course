@@ -50,6 +50,24 @@ void main() {
     });
   });
 
+  group('canRetryFailure', () {
+    test(
+      'kuota tidak ditawari coba lagi karena tidak akan berhasil hari ini',
+      () {
+        expect(canRetryFailure(const QuotaFailure('habis')), isFalse);
+      },
+    );
+
+    test('jaringan dan kunci yang perlu diperbaiki boleh diulang', () {
+      expect(canRetryFailure(const NetworkFailure('putus')), isTrue);
+      expect(canRetryFailure(const LocalFailure('kunci ditolak')), isTrue);
+    });
+
+    test('tanpa kegagalan tidak ada tombol coba lagi', () {
+      expect(canRetryFailure(null), isFalse);
+    });
+  });
+
   group('system prompt', () {
     test('memuat bahasa dan larangan data pribadi', () {
       final prompt = buildSystemPrompt();

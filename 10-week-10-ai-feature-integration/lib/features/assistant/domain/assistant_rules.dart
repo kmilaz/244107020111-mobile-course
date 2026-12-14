@@ -62,3 +62,13 @@ bool containsPersonalData(String text) {
 
 /// Kuota dihitung di domain supaya bisa diuji tanpa penyimpanan.
 bool canAsk({required int usedToday}) => usedToday < dailyQuestionLimit;
+
+/// Apakah mengulang pertanyaan yang sama masuk akal untuk kegagalan ini?
+///
+/// Kuota tidak bisa ditembus dengan mencoba lagi hari ini, jadi tombol coba
+/// lagi tidak ditampilkan. Kegagalan jaringan dan kunci yang perlu diperbaiki
+/// tetap boleh diulang.
+bool canRetryFailure(Failure? failure) {
+  if (failure == null || failure is QuotaFailure) return false;
+  return true;
+}
