@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../../core/failures.dart';
@@ -18,9 +19,12 @@ class AiRepositoryImpl implements AiRepository {
   final FlutterSecureStorage _storage;
 
   static const _keyName = 'ai_api_key';
+
+  /// Nama model ada di satu tempat: cukup ganti baris ini bila Google
+  /// mengganti nama model.
   static const _endpoint =
       'https://generativelanguage.googleapis.com/v1beta/models/'
-      'gemini-2.0-flash:generateContent';
+      'gemini-3.5-flash-lite:generateContent';
 
   @override
   Future<({bool hasKey, Failure? failure})> hasApiKey() async {
@@ -89,6 +93,19 @@ class AiRepositoryImpl implements AiRepository {
       }
       return (answer: text, failure: null);
     } on DioException catch (error) {
+      // Status dicatat di mode debug supaya masalah seperti nama model yang
+      // sudah tidak ada bisa didiagnosis tanpa membuka kunci API.
+      if (kDebugMode) {
+        debugPrint(
+          'AI error: ${error.type} status ${error.response?.statusCode}',
+        );
+        final body = error.response?.data;
+        if (body != null) {
+          debugPrint(
+            'AI body: ${body.toString().substring(0, body.toString().length.clamp(0, 400))}',
+          );
+        }
+      }
       return (answer: null, failure: mapDioError(error));
     }
   }
