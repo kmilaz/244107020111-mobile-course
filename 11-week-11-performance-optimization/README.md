@@ -65,7 +65,9 @@ flutter test
 
 Emulator menerjemahkan GLES ke GPU host (`Android Emulator OpenGL ES Translator`), sehingga raster tetap di atas budget 16,7 ms dan jank belum bisa nol. Angka di atas membandingkan dua build pada perangkat yang sama, bukan klaim performa di perangkat pengguna.
 
-Screenshot Flame Chart DevTools belum ada karena perekaman membutuhkan interaksi UI DevTools yang tidak tersedia di lingkungan ini. Bukti penggantinya adalah angka `FrameTiming` dari skenario identik, dan rekamannya bisa ditambahkan ke `screenshots/` bila DevTools dibuka manual.
+Screenshot Flame Chart untuk build hasil optimasi berhasil diambil lewat DevTools yang dijalankan dengan `flutter run --profile` dan dikendalikan dari Chrome memakai Chrome DevTools Protocol: `screenshots/devtools-performance-after.png`. Chart menampilkan bar frame jank merah dan rata-rata 56 FPS saat skenario geser. Tangkapan untuk baseline tidak berhasil karena klik sintetis tidak lagi diterima setelah DevTools dimuat ulang; baseline tetap memakai angka `FrameTiming`.
+
+![Performance DevTools pada build hasil optimasi](screenshots/devtools-performance-after.png)
 
 Memori juga diukur, walau tanpa Heap Snapshot: setelah sepuluh putaran buka-tutup halaman detail, Java heap stabil di sekitar 12,2 MB dan pertumbuhan PSS melambat, yang menunjukkan pemanasan cache, bukan kebocoran. Angkanya ada di `docs/performance-report.md`.
 

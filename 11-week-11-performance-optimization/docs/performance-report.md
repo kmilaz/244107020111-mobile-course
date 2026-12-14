@@ -4,7 +4,7 @@
 
 Pengukuran memakai build `--profile`, bukan debug, di emulator Pixel_9. Skenario sama untuk semua angka: aplikasi dibuka, sepuluh siklus geser naik-turun pada daftar catatan (12 item), sementara bagian posts berisi 25 item.
 
-`dumpsys gfxinfo` Android tidak mencatat frame Flutter (selalu 0), dan DevTools membutuhkan interaksi UI yang tidak bisa direkam di lingkungan ini. Karena itu pengukuran memakai `FrameTiming` milik Flutter lewat `lib/core/perf_probe.dart`, yang mencetak satu ringkasan setiap 120 frame: persentil build, raster, total, dan jumlah frame di atas 16,7 ms.
+`dumpsys gfxinfo` Android tidak mencatat frame Flutter (selalu 0), dan perekaman DevTools butuh interaksi UI yang hanya berhasil sebagian. Karena itu angka di laporan ini memakai `FrameTiming` milik Flutter lewat `lib/core/perf_probe.dart`, yang mencetak satu ringkasan setiap 120 frame: persentil build, raster, total, dan jumlah frame di atas 16,7 ms.
 
 ## Baseline
 
@@ -46,7 +46,7 @@ Perbandingan ringkas:
 
 Emulator menerjemahkan GLES ke GPU host (`Android Emulator OpenGL ES Translator`), sehingga raster tetap jauh di atas budget 16,7 ms dan jank belum bisa nol. Angka ini membandingkan dua build pada perangkat yang sama, bukan klaim performa di perangkat pengguna.
 
-Screenshot Flame Chart DevTools belum ada karena perekaman membutuhkan interaksi UI DevTools yang tidak tersedia di lingkungan ini. Bukti yang dipakai adalah angka `FrameTiming` dari skenario yang sama; kalau DevTools dibuka manual, rekamannya bisa ditambahkan ke folder `screenshots/`.
+Screenshot Flame Chart DevTools hanya ada untuk build hasil optimasi. Tangkapan untuk baseline tidak berhasil, jadi pembanding baseline tetap angka `FrameTiming` dari skenario yang sama. Upaya dan batasnya dijelaskan di bagian Tangkapan DevTools.
 
 ## Profiling memori
 
@@ -60,7 +60,13 @@ Diukur dengan `adb shell dumpsys meminfo` pada build profile yang sama, saat daf
 
 Java heap stabil pada putaran kedua (12.252 → 12.248 KB), dan pertumbuhan PSS melambat (16,4 MB lalu 4,0 MB). Pola ini menunjukkan pemanasan cache setelah beberapa navigasi, bukan kebocoran objek Dart: kebocoran biasanya menaikkan heap linear setiap putaran.
 
-Heap Snapshot DevTools belum diambil karena alasan yang sama dengan Flame Chart: butuh interaksi UI DevTools. Bila DevTools dibuka manual, snapshot sebelum dan sesudah sepuluh putaran bisa ditambahkan ke `screenshots/`.
+Heap Snapshot DevTools belum diambil karena butuh beberapa klik berurutan di DevTools, sedangkan otomasi klik berhenti diterima setelah halaman dimuat ulang. Bila DevTools dibuka manual, snapshot sebelum dan sesudah sepuluh putaran bisa ditambahkan ke `screenshots/`.
+
+## Tangkapan DevTools
+
+Satu tangkapan layar Performance DevTools berhasil diambil untuk build hasil optimasi: `screenshots/devtools-performance-after.png`. Caranya, aplikasi dijalankan dengan `flutter run --profile`, DevTools dibuka di Chrome, lalu tab Performance dikendalikan lewat Chrome DevTools Protocol. Chart menampilkan bar frame dengan penanda jank merah dan rata-rata 56 FPS saat skenario geser dijalankan.
+
+Tangkapan yang sama untuk build baseline tidak berhasil. Setelah halaman DevTools dimuat ulang untuk sesi baseline, klik sintetis tidak lagi diterima sehingga chart tidak terbentuk; percobaan dengan mode headless, fokus emulasi, dan klik berulang juga gagal. Karena itu baseline tetap memakai angka `FrameTiming` dari probe. Batas ini dicatat supaya pembaca tahu pasangan gambar before/after belum lengkap.
 
 ## Refleksi
 
