@@ -37,6 +37,10 @@ Balasan berbahasa Indonesia, dua kalimat, sesuai batas di system prompt. Jawaban
 
 Sebelum kunci dipasang, dua jalur gagal juga dibuktikan di emulator: tanpa kunci aplikasi tidak mengirim apa pun dan menunjuk ikon kunci, sedangkan kunci yang salah menghasilkan `API key ditolak` beserta tombol coba lagi.
 
+![Tanpa kunci API, tidak ada permintaan keluar](screenshots/asisten-tanpa-kunci.png)
+
+![Kunci ditolak layanan, dengan tombol coba lagi](screenshots/asisten-kunci-ditolak.png)
+
 ## 3. Model usang: temuan dari uji dengan kunci asli
 
 Percobaan pertama dengan kunci asli berakhir `DioExceptionType.badResponse` status 404. Badan balasan dari Google:

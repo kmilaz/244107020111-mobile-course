@@ -85,19 +85,15 @@ flutter test
 
 `flutter analyze` selesai tanpa temuan, `dart format --set-exit-if-changed lib test` melaporkan 48 berkas tanpa perubahan, dan `flutter test` menjalankan 40 test dengan hasil lulus. Tiga belas test baru menutup aturan input, kuota harian, isi system prompt, parsing balasan, dan pemetaan error jaringan.
 
-Di emulator, empat keadaan gagal diuji lebih dulu: layar kosong, pertanyaan tanpa kunci, kunci yang ditolak layanan, dan pertanyaan yang memuat NIK. Yang terakhir penting: nomor NIK tidak muncul di riwayat percakapan setelah ditolak.
+Di emulator, jalur sukses dan dua jalur gagal diuji. Yang tampil di bawah adalah keadaan final: layar kosong, jawaban asli dari Gemini, dan penolakan pertanyaan yang memuat NIK. Bukti untuk dua jalur gagal lainnya, yaitu tanpa kunci dan kunci yang ditolak layanan, ada di `docs/ai-log.md`.
 
-Setelah kunci asli dipasang, jalur sukses juga terbukti. Pertanyaan `Apa yang perlu dicatat saat rapat kampus?` dijawab dalam Bahasa Indonesia dengan dua kalimat, sesuai batas di system prompt.
+Setelah kunci asli dipasang, pertanyaan `Apa yang perlu dicatat saat rapat kampus?` dijawab dalam Bahasa Indonesia dengan dua kalimat, sesuai batas di system prompt.
 
 ![Layar asisten saat kosong](screenshots/asisten-kosong.png)
 
-![Tanpa kunci API, aplikasi tidak mengirim apa pun](screenshots/asisten-tanpa-kunci.png)
-
-![Kunci ditolak layanan, dengan tombol coba lagi](screenshots/asisten-kunci-ditolak.png)
+![Jawaban asli dari Gemini setelah kunci dipasang](screenshots/asisten-jawaban-asli.png)
 
 ![Pertanyaan berisi NIK ditolak dan tidak disimpan di riwayat](screenshots/asisten-privasi.png)
-
-![Jawaban asli dari Gemini setelah kunci dipasang](screenshots/asisten-jawaban-asli.png)
 
 ---
 
