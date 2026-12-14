@@ -62,7 +62,7 @@ Java heap stabil pada putaran kedua (12.252 → 12.248 KB), dan pertumbuhan PSS 
 
 ### Heap Snapshot
 
-Heap Snapshot diambil dari DevTools yang sama, tab Memory lalu sub-tab Diff Snapshots. Snapshot pertama (`main-1`, 14,9 MB) diambil saat aplikasi diam di daftar catatan. Snapshot kedua (`main-2`, 15,0 MB) diambil setelah satu putaran uji coba ditambah sepuluh putaran pengukuran buka-tutup halaman detail.
+Heap Snapshot diambil dari DevTools yang sama, tab Memory lalu sub-tab Diff Snapshots. Snapshot pertama (`main-1`, 14,9 MB) diambil saat aplikasi diam di daftar catatan. Snapshot kedua (`main-2`, 15,0 MB) diambil setelah tepat sepuluh putaran buka-tutup halaman detail, skenario yang sama dengan pengukuran `dumpsys meminfo` di atas.
 
 Dibandingkan dengan `Diff with: main-1`, snapshot kedua bertambah 0,1 MB, dan yang bertambah hanya kelas framework: `Matrix4` +20 instance (+3,4 KB), `ProviderDirectory` +1, `$ProviderPointer` +1, `$FutureProviderElement` +1, dan `ProviderProviderSubscription` +1. Jumlah instance `Post` tetap 100 di kedua snapshot, dan `PostsState` tetap 2. Tidak ada kelas milik aplikasi yang naik, jadi bukti ini sejalan dengan angka `dumpsys meminfo`: pertumbuhan berasal dari pemanasan cache framework, bukan dari objek data yang menumpuk.
 
