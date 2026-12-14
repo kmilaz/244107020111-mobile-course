@@ -85,7 +85,9 @@ flutter test
 
 `flutter analyze` selesai tanpa temuan, `dart format --set-exit-if-changed lib test` melaporkan 48 berkas tanpa perubahan, dan `flutter test` menjalankan 40 test dengan hasil lulus. Tiga belas test baru menutup aturan input, kuota harian, isi system prompt, parsing balasan, dan pemetaan error jaringan.
 
-Di emulator, empat keadaan diuji: layar kosong, pertanyaan tanpa kunci, kunci yang ditolak layanan, dan pertanyaan yang memuat NIK. Yang terakhir penting: nomor NIK tidak muncul di riwayat percakapan setelah ditolak.
+Di emulator, empat keadaan gagal diuji lebih dulu: layar kosong, pertanyaan tanpa kunci, kunci yang ditolak layanan, dan pertanyaan yang memuat NIK. Yang terakhir penting: nomor NIK tidak muncul di riwayat percakapan setelah ditolak.
+
+Setelah kunci asli dipasang, jalur sukses juga terbukti. Pertanyaan `Apa yang perlu dicatat saat rapat kampus?` dijawab dalam Bahasa Indonesia dengan dua kalimat, sesuai batas di system prompt.
 
 ![Layar asisten saat kosong](screenshots/asisten-kosong.png)
 
@@ -94,6 +96,8 @@ Di emulator, empat keadaan diuji: layar kosong, pertanyaan tanpa kunci, kunci ya
 ![Kunci ditolak layanan, dengan tombol coba lagi](screenshots/asisten-kunci-ditolak.png)
 
 ![Pertanyaan berisi NIK ditolak dan tidak disimpan di riwayat](screenshots/asisten-privasi.png)
+
+![Jawaban asli dari Gemini setelah kunci dipasang](screenshots/asisten-jawaban-asli.png)
 
 ---
 
@@ -115,6 +119,6 @@ Di emulator, empat keadaan diuji: layar kosong, pertanyaan tanpa kunci, kunci ya
 
 ### Catatan
 
-Tidak ada kunci API valid saat pengerjaan, sehingga jalur sukses dengan jawaban model sungguhan belum terbukti. Yang terbukti: permintaan benar-benar dikirim ke endpoint Gemini, penolakan kunci dipetakan dengan benar, dan parsing balasan diuji dengan contoh JSON.
+Nama model sempat menjadi masalah nyata. Versi pertama memakai `gemini-2.5-flash` dan permintaan dengan kunci asli dijawab 404: Google menyatakan model itu tidak lagi tersedia untuk pengguna baru dan menyarankan `gemini-3.5-flash-lite`. Setelah konstanta model diganti, permintaan yang sama berhasil. Peristiwanya tercatat di `docs/ai-log.md` bagian 3.
 
-Nama model `gemini-2.0-flash` berada di satu konstanta. Bila Google mengganti nama model, cukup ubah konstanta itu; perilaku aplikasi tidak berubah.
+Pelajaran yang saya ambil: nama model adalah dependensi yang berubah menurut waktu, bukan detail tetap. Karena itu nama model dipisah ke satu konstanta, dan status serta badan balasan error dicatat di mode debug supaya masalah seperti ini bisa didiagnosis tanpa membuka kunci API.
