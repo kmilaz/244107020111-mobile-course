@@ -38,16 +38,23 @@ class NotesList extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      itemCount: notes.length,
-      itemBuilder: (context, index) {
-        final note = notes[index];
-        return NoteTile(
-          note: note,
-          onTap: onOpen == null ? null : () => onOpen!(note),
-          onDelete: onDelete == null ? null : () => onDelete!(note),
-        );
-      },
+    // RepaintBoundary memisahkan daftar ini dari bagian lain halaman, sehingga
+    // menggulir di sini tidak memaksa bagian bawah ikut di-raster ulang.
+    // `itemExtent` memberi tinggi tetap supaya layout tidak mengukur setiap
+    // item satu per satu.
+    return RepaintBoundary(
+      child: ListView.builder(
+        itemExtent: 72,
+        itemCount: notes.length,
+        itemBuilder: (context, index) {
+          final note = notes[index];
+          return NoteTile(
+            note: note,
+            onTap: onOpen == null ? null : () => onOpen!(note),
+            onDelete: onDelete == null ? null : () => onDelete!(note),
+          );
+        },
+      ),
     );
   }
 }

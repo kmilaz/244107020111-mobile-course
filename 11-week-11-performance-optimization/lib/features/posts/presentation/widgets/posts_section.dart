@@ -45,24 +45,29 @@ class PostsSection extends ConsumerWidget {
         Expanded(
           child: posts.posts.isEmpty
               ? const Center(child: Text('Belum ada posts. Tekan muat ulang.'))
-              : ListView.builder(
-                  itemCount: posts.posts.length,
-                  itemBuilder: (context, index) {
-                    final post = posts.posts[index];
-                    return ListTile(
-                      dense: true,
-                      title: Text(
-                        post.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        post.body,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-                  },
+              // RepaintBoundary: daftar posts dan daftar catatan di halaman yang
+              // sama, jadi keduanya tidak perlu ikut di-raster ulang saat yang
+              // lain bergerak.
+              : RepaintBoundary(
+                  child: ListView.builder(
+                    itemCount: posts.posts.length,
+                    itemBuilder: (context, index) {
+                      final post = posts.posts[index];
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          post.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          post.body,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    },
+                  ),
                 ),
         ),
       ],

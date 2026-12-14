@@ -1,11 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/perf_probe.dart';
 import 'features/preferences/presentation/providers/preferences_providers.dart';
 import 'router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Hanya di profile/release: di debug, angkanya tidak mewakili pengguna.
+  if (!kDebugMode) PerfProbe().start();
   runApp(const ProviderScope(child: MainApp()));
 }
 
