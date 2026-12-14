@@ -23,7 +23,7 @@ class QuotaStoreImpl implements QuotaStore {
     if (!canAsk(usedToday: used)) {
       return (
         ok: false,
-        failure: const LocalFailure(
+        failure: const QuotaFailure(
           'Kuota harian habis ($dailyQuestionLimit pertanyaan). Coba lagi besok.',
         ),
       );

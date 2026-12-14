@@ -21,3 +21,11 @@ class LocalFailure extends Failure {
 class NetworkFailure extends Failure {
   const NetworkFailure(super.message);
 }
+
+/// Batas pemakaian tercapai.
+///
+/// Dibedakan dari kegagalan lain karena mencoba lagi sekarang tidak akan
+/// berhasil; UI tidak boleh menawarkan tombol coba lagi untuk jenis ini.
+class QuotaFailure extends Failure {
+  const QuotaFailure(super.message);
+}
