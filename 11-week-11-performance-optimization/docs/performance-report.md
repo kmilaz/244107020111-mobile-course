@@ -48,6 +48,20 @@ Emulator menerjemahkan GLES ke GPU host (`Android Emulator OpenGL ES Translator`
 
 Screenshot Flame Chart DevTools belum ada karena perekaman membutuhkan interaksi UI DevTools yang tidak tersedia di lingkungan ini. Bukti yang dipakai adalah angka `FrameTiming` dari skenario yang sama; kalau DevTools dibuka manual, rekamannya bisa ditambahkan ke folder `screenshots/`.
 
+## Profiling memori
+
+Diukur dengan `adb shell dumpsys meminfo` pada build profile yang sama, saat daftar berisi 12 catatan. Skenario: catat memori di daftar, lalu buka detail dan kembali sepuluh kali, dengan pengukuran setiap lima putaran.
+
+| Titik ukur | TOTAL PSS | Java Heap |
+| --- | --- | --- |
+| Daftar, sebelum navigasi | 131.221 KB | 9.924 KB |
+| Setelah 5 putaran | 147.678 KB | 12.252 KB |
+| Setelah 10 putaran | 151.669 KB | 12.248 KB |
+
+Java heap stabil pada putaran kedua (12.252 → 12.248 KB), dan pertumbuhan PSS melambat (16,4 MB lalu 4,0 MB). Pola ini menunjukkan pemanasan cache setelah beberapa navigasi, bukan kebocoran objek Dart: kebocoran biasanya menaikkan heap linear setiap putaran.
+
+Heap Snapshot DevTools belum diambil karena alasan yang sama dengan Flame Chart: butuh interaksi UI DevTools. Bila DevTools dibuka manual, snapshot sebelum dan sesudah sepuluh putaran bisa ditambahkan ke `screenshots/`.
+
 ## Refleksi
 
 **Optimasi mana yang memberi dampak terbesar?**

@@ -67,6 +67,8 @@ Emulator menerjemahkan GLES ke GPU host (`Android Emulator OpenGL ES Translator`
 
 Screenshot Flame Chart DevTools belum ada karena perekaman membutuhkan interaksi UI DevTools yang tidak tersedia di lingkungan ini. Bukti penggantinya adalah angka `FrameTiming` dari skenario identik, dan rekamannya bisa ditambahkan ke `screenshots/` bila DevTools dibuka manual.
 
+Memori juga diukur, walau tanpa Heap Snapshot: setelah sepuluh putaran buka-tutup halaman detail, Java heap stabil di sekitar 12,2 MB dan pertumbuhan PSS melambat, yang menunjukkan pemanasan cache, bukan kebocoran. Angkanya ada di `docs/performance-report.md`.
+
 `itemExtent` mengunci tinggi baris 72 px. Bila pengaturan ukuran teks pengguna diperbesar, tinggi itu perlu diuji ulang; ini trade-off yang tercatat di laporan.
 
 Folder ini adalah salinan aplikasi minggu 10, sesuai persiapan codelab yang meminta optimasi project yang sudah ada.
