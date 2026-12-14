@@ -60,13 +60,19 @@ Diukur dengan `adb shell dumpsys meminfo` pada build profile yang sama, saat daf
 
 Java heap stabil pada putaran kedua (12.252 → 12.248 KB), dan pertumbuhan PSS melambat (16,4 MB lalu 4,0 MB). Pola ini menunjukkan pemanasan cache setelah beberapa navigasi, bukan kebocoran objek Dart: kebocoran biasanya menaikkan heap linear setiap putaran.
 
-Heap Snapshot DevTools belum diambil karena butuh beberapa klik berurutan di DevTools, sedangkan otomasi klik berhenti diterima setelah halaman dimuat ulang. Bila DevTools dibuka manual, snapshot sebelum dan sesudah sepuluh putaran bisa ditambahkan ke `screenshots/`.
+### Heap Snapshot
+
+Heap Snapshot diambil dari DevTools yang sama, tab Memory lalu sub-tab Diff Snapshots. Snapshot pertama (`main-1`, 14,9 MB) diambil saat aplikasi diam di daftar catatan. Snapshot kedua (`main-2`, 15,0 MB) diambil setelah satu putaran uji coba ditambah sepuluh putaran pengukuran buka-tutup halaman detail.
+
+Dibandingkan dengan `Diff with: main-1`, snapshot kedua bertambah 0,1 MB, dan yang bertambah hanya kelas framework: `Matrix4` +20 instance (+3,4 KB), `ProviderDirectory` +1, `$ProviderPointer` +1, `$FutureProviderElement` +1, dan `ProviderProviderSubscription` +1. Jumlah instance `Post` tetap 100 di kedua snapshot, dan `PostsState` tetap 2. Tidak ada kelas milik aplikasi yang naik, jadi bukti ini sejalan dengan angka `dumpsys meminfo`: pertumbuhan berasal dari pemanasan cache framework, bukan dari objek data yang menumpuk.
+
+![Diff dua Heap Snapshot DevTools](screenshots/devtools-heap-snapshot.png)
 
 ## Tangkapan DevTools
 
-Satu tangkapan layar Performance DevTools berhasil diambil untuk build hasil optimasi: `screenshots/devtools-performance-after.png`. Caranya, aplikasi dijalankan dengan `flutter run --profile`, DevTools dibuka di Chrome, lalu tab Performance dikendalikan lewat Chrome DevTools Protocol. Chart menampilkan bar frame dengan penanda jank merah dan rata-rata 56 FPS saat skenario geser dijalankan.
+Dua tangkapan berhasil diambil dari build yang sama, keduanya lewat Chrome DevTools Protocol pada sesi `flutter run --profile`: `screenshots/devtools-performance-after.png` dari tab Performance dan `screenshots/devtools-heap-snapshot.png` dari tab Memory. DevTools versi ini merender UI-nya di kanvas Flutter, jadi tab dibuka lewat rute `/devtools/performance` dan `/devtools/memory`, lalu kontrol kecil seperti tombol snapshot diklik memakai koordinat yang diukur dari tangkapan layar.
 
-Tangkapan yang sama untuk build baseline tidak berhasil. Setelah halaman DevTools dimuat ulang untuk sesi baseline, klik sintetis tidak lagi diterima sehingga chart tidak terbentuk; percobaan dengan mode headless, fokus emulasi, dan klik berulang juga gagal. Karena itu baseline tetap memakai angka `FrameTiming` dari probe. Batas ini dicatat supaya pembaca tahu pasangan gambar before/after belum lengkap.
+Tangkapan Performance untuk build baseline tidak berhasil. Setelah halaman DevTools dimuat ulang untuk sesi baseline, klik sintetis tidak lagi diterima sehingga chart tidak terbentuk; percobaan dengan mode headless, fokus emulasi, dan klik berulang juga gagal. Karena itu baseline tetap memakai angka `FrameTiming` dari probe, dan pasangan gambar before/after untuk Performance belum lengkap.
 
 ## Refleksi
 

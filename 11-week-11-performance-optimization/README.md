@@ -69,7 +69,9 @@ Screenshot Flame Chart untuk build hasil optimasi berhasil diambil lewat DevTool
 
 ![Performance DevTools pada build hasil optimasi](screenshots/devtools-performance-after.png)
 
-Memori juga diukur, walau tanpa Heap Snapshot: setelah sepuluh putaran buka-tutup halaman detail, Java heap stabil di sekitar 12,2 MB dan pertumbuhan PSS melambat, yang menunjukkan pemanasan cache, bukan kebocoran. Angkanya ada di `docs/performance-report.md`.
+Memori juga diukur. Setelah sepuluh putaran buka-tutup halaman detail, Java heap stabil di sekitar 12,2 MB dan pertumbuhan PSS melambat. Heap Snapshot DevTools menguatkan temuan itu: snapshot `main-1` (14,9 MB) dan `main-2` (15,0 MB) hanya berbeda 0,1 MB, dan yang bertambah cuma kelas framework seperti `Matrix4` (+20 instance); `Post` tetap 100 instance di keduanya. Angkanya ada di `docs/performance-report.md`.
+
+![Diff dua Heap Snapshot DevTools](screenshots/devtools-heap-snapshot.png)
 
 `itemExtent` mengunci tinggi baris 72 px. Bila pengaturan ukuran teks pengguna diperbesar, tinggi itu perlu diuji ulang; ini trade-off yang tercatat di laporan.
 
