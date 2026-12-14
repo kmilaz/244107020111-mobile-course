@@ -37,6 +37,8 @@ Balasan berbahasa Indonesia, dua kalimat, sesuai batas di system prompt. Jawaban
 
 Sebelum kunci dipasang, dua jalur gagal juga dibuktikan di emulator: tanpa kunci aplikasi tidak mengirim apa pun dan menunjuk ikon kunci, sedangkan kunci yang salah menghasilkan `API key ditolak` beserta tombol coba lagi.
 
+Penolakan validasi diperlakukan berbeda dari kegagalan layanan. Pertanyaan kosong, terlalu panjang, atau memuat data pribadi tidak menghasilkan bubble: teksnya dikembalikan ke kolom input dan alasannya tampil tepat di atas kolom itu, sehingga riwayat tetap bersih dan data pribadi tidak pernah menjadi pesan di layar.
+
 ![Tanpa kunci API, tidak ada permintaan keluar](screenshots/asisten-tanpa-kunci.png)
 
 ![Kunci ditolak layanan, dengan tombol coba lagi](screenshots/asisten-kunci-ditolak.png)
@@ -65,7 +67,7 @@ Pemeriksaan data pribadi berjalan sebelum request. NIK, nomor telepon, dan email
 
 Kuota 20 pertanyaan per hari disimpan di SharedPreferences. Ini bukan pengaman tahan manipulasi: pengguna yang menghapus data aplikasi mengembalikan kuotanya. Pengaman yang benar harus berada di backend, dan itu dicatat di README.
 
-Error jaringan diterjemahkan menjadi pesan yang bisa dibaca: 400/401/403 menjadi kunci ditolak, 429 menjadi kuota layanan habis, 5xx menjadi layanan sibuk, dan timeout menjadi masalah jaringan.
+Error jaringan diterjemahkan menjadi pesan yang bisa dibaca: 400/401/403 menjadi kunci ditolak, 429 menjadi kuota layanan habis, 5xx menjadi layanan sibuk, dan timeout menjadi masalah jaringan. Kuota harian memakai `QuotaFailure` sendiri, dan `canRetryFailure` memutuskan tombol coba lagi hanya muncul untuk kegagalan yang masuk akal diulang.
 
 ## 5. Bug dialog yang ditemukan di emulator
 
@@ -75,6 +77,6 @@ Bug ini tidak tertangkap unit test karena hanya muncul pada siklus hidup dialog;
 
 ## 6. Bukti
 
-`flutter analyze` bersih, `flutter test` 40 lulus (13 di antaranya baru), dan `dart format --set-exit-if-changed lib test` melaporkan 48 berkas tanpa perubahan.
+`flutter analyze` bersih, `flutter test` 45 lulus (18 di antaranya baru), dan `dart format --set-exit-if-changed lib test` melaporkan 49 berkas tanpa perubahan.
 
 Screenshot: `screenshots/asisten-kosong.png`, `asisten-tanpa-kunci.png`, `asisten-kunci-ditolak.png`, `asisten-privasi.png`, dan `asisten-jawaban-asli.png`.

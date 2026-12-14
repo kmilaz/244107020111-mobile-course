@@ -57,7 +57,7 @@ Kuota disimpan di perangkat, jadi pengguna yang menghapus data aplikasi mengemba
 
 ### Fallback
 
-Setiap kegagalan berakhir sebagai bubble dengan pesan yang bisa dibaca, bukan layar error atau exception. Tanpa kunci, aplikasi tidak mengirim apa pun dan menunjuk ikon kunci. Kunci yang ditolak menghasilkan pesan `API key ditolak`. Kuota layanan yang habis, server sibuk, dan koneksi yang terlalu lama masing-masing punya pesan sendiri. Bubble kesalahan terakhir menyediakan tombol `Coba lagi` yang mengulang pertanyaan terakhir tanpa mengetik ulang.
+Setiap kegagalan berakhir dengan pesan yang bisa dibaca, di tempat yang sesuai. Penolakan validasi, yaitu pertanyaan kosong, terlalu panjang, atau memuat data pribadi, tampil sebagai pesan di atas kolom input dan teksnya dikembalikan supaya bisa diperbaiki; riwayat percakapan tetap bersih, dan data pribadi tidak pernah masuk ke layar sebagai pesan. Kegagalan dari layanan AI tampil sebagai bubble di percakapan, dengan tombol `Coba lagi` hanya bila mengulang masuk akal. Kuota harian tidak menawarkan tombol itu karena mencoba lagi hari ini tidak akan berhasil.
 
 ---
 
@@ -83,7 +83,7 @@ flutter test
 
 ### Hasil
 
-`flutter analyze` selesai tanpa temuan, `dart format --set-exit-if-changed lib test` melaporkan 48 berkas tanpa perubahan, dan `flutter test` menjalankan 40 test dengan hasil lulus. Tiga belas test baru menutup aturan input, kuota harian, isi system prompt, parsing balasan, dan pemetaan error jaringan.
+`flutter analyze` selesai tanpa temuan, `dart format --set-exit-if-changed lib test` melaporkan 49 berkas tanpa perubahan, dan `flutter test` menjalankan 45 test dengan hasil lulus. Delapan belas test baru menutup aturan input, kuota harian, isi system prompt, parsing balasan, pemetaan error jaringan, penolakan data pribadi, dan aturan tombol coba lagi.
 
 Di emulator, jalur sukses dan dua jalur gagal diuji. Yang tampil di bawah adalah keadaan final: layar kosong, jawaban asli dari Gemini, dan penolakan pertanyaan yang memuat NIK. Bukti untuk dua jalur gagal lainnya, yaitu tanpa kunci dan kunci yang ditolak layanan, ada di `docs/ai-log.md`.
 
