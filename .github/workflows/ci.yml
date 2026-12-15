@@ -18,6 +18,7 @@ jobs:
           - 09-week-9-ai-assisted-development
           - 10-week-10-ai-feature-integration
           - 11-week-11-performance-optimization
+          - 12-week-12-testing-quality-assurance
     name: verify (${{ matrix.folder }})
     steps:
       - uses: actions/checkout@v4
@@ -37,10 +38,15 @@ jobs:
 
       # `--output=none` mencegah CI menulis ulang berkas. CI hanya memeriksa,
       # perbaikan format tetap tanggung jawab author di mesinnya. Cakupan dibatasi
-      # ke `lib test` supaya `build/` milik Gradle tidak ikut dipindai.
+      # ke folder sumber supaya `build/` milik Gradle tidak ikut dipindai.
+      # `integration_test` hanya ada di folder yang memakainya, jadi folder yang
+      # ada saja yang diperiksa.
       - name: Periksa format
         working-directory: ${{ matrix.folder }}
-        run: dart format --output=none --set-exit-if-changed lib test
+        shell: bash
+        run: |
+          dirs=$(ls -d lib test integration_test 2>/dev/null)
+          dart format --output=none --set-exit-if-changed $dirs
 
       - name: Analisis statis
         working-directory: ${{ matrix.folder }}
