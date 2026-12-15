@@ -45,7 +45,10 @@ jobs:
         working-directory: ${{ matrix.folder }}
         shell: bash
         run: |
-          dirs=$(ls -d lib test integration_test 2>/dev/null)
+          dirs="lib test"
+          if [ -d integration_test ]; then
+            dirs="$dirs integration_test"
+          fi
           dart format --output=none --set-exit-if-changed $dirs
 
       - name: Analisis statis
