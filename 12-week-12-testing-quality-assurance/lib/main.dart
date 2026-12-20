@@ -8,9 +8,15 @@ import 'router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Hanya di profile/release: di debug, angkanya tidak mewakili pengguna.
-  if (!kDebugMode) PerfProbe().start();
+  startPerfProbeIfNeeded();
   runApp(const ProviderScope(child: MainApp()));
+}
+
+/// Menyalakan probe hanya di profile/release; di debug angkanya tidak
+/// mewakili pengguna. Parameter [enabled] ada supaya jalur menyala bisa diuji.
+@visibleForTesting
+void startPerfProbeIfNeeded({bool enabled = !kDebugMode}) {
+  if (enabled) PerfProbe().start();
 }
 
 class MainApp extends ConsumerStatefulWidget {
