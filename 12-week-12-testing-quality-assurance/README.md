@@ -91,10 +91,10 @@ Cakupan dari `flutter test --coverage` adalah **58,1%** (275 dari 473 baris) pad
 
 ### Yang belum terselesaikan
 
-- `note_repository_impl.dart` (55 baris) dan `db.dart` (7 baris) belum terukur di cakupan unit karena memakai plugin `sqflite`. Keduanya baru dijalankan oleh integration test di perangkat, dan `flutter test --coverage` tidak menghitung pengujian integrasi.
-- Fitur posts, preferences, router, dan `main.dart` tidak dimuat oleh unit atau widget test, jadi tidak muncul sama sekali di laporan cakupan.
-- `assistant_providers.dart` baru 15% dan `ai_repository_impl.dart` 33%. Sisanya butuh `flutter_secure_storage` dan HTTP nyata ke Gemini, dan belum diuji dengan nilai tiruan.
-- Integration test bergantung pada data perangkat. Catatan uji dihapus di akhir test, tetapi kalau test gagal di tengah, catatan `Uji integrasi ...` tertinggal di database emulator; satu catatan seperti itu memang masih ada di emulator dari percobaan yang gagal. Test ini juga tidak dijalankan di CI karena CI tidak menyediakan emulator.
+- `note_repository_impl.dart` dan `db.dart` belum terukur di `flutter test --coverage` karena memakai plugin `sqflite`; baru dijalankan integration test di emulator.
+- Posts, preferences, router, dan `main.dart` belum punya unit atau widget test, jadi tidak muncul di laporan cakupan.
+- `assistant_providers.dart` (15%) dan `ai_repository_impl.dart` (33%) belum diuji penuh karena butuh secure storage dan HTTP ke Gemini.
+- Integration test hanya jalan manual di emulator, tidak di CI; bila gagal di tengah, catatan `Uji integrasi ...` tertinggal di database perangkat.
 
 ---
 
