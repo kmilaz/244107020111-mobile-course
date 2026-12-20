@@ -50,16 +50,17 @@ Sebagian besar perilaku diuji tanpa perangkat. Sumber data yang dipakai masing-m
 - **Cache posts:** `PostsCacheImpl` diuji dengan SQLite FFI di `test/posts_cache_ffi_test.dart`, sedangkan `PostRepositoryImpl` diuji dengan adapter Dio palsu di `test/posts_test.dart`, termasuk status 500 dan timeout.
 - **Asisten AI:** `AiRepositoryImpl` memakai adapter Dio palsu dan `TestFlutterSecureStoragePlatform` untuk menguji 401, 429, 503, balasan rusak, dan kunci tersimpan. `QuotaStoreImpl` memakai `SharedPreferences.setMockInitialValues`.
 - **Preferences dan router:** halaman pengaturan diuji dengan repository palsu; `test/router_test.dart` menjalankan `MainApp` dengan provider di-override untuk memeriksa rute daftar, detail, asisten, dan pengaturan.
+- **Sisanya:** `NotesPage` diuji untuk sync (online, gagal sebagian, offline), hapus, dan pencarian; `NoteDetailPage` untuk hapus dan error; `PreferencesRepositoryImpl` menerima factory SharedPreferences yang bisa dibuat gagal; `perf_probe.dart` menerima `FrameTiming` buatan lewat `onTimings`; dan `main()` dijalankan di `test/main_test.dart`.
 
 Widget test memakai `ProviderScope` dengan override provider terkait. Halaman detail diuji di dalam `GoRouter` kecil supaya `pop()` setelah simpan punya tujuan. Satu hal yang sempat bikin test menggantung: Riverpod 3 mencoba ulang provider yang gagal, jadi untuk test error saya pasang `retry: (_, _) => null` agar `pumpAndSettle` tidak menunggu timer.
 
-Pengujian integrasi ada di `integration_test/app_test.dart`. Ia menjalankan `main()` sungguhan, menekan `Tambah`, mengisi judul unik, menekan `Simpan`, memastikan catatan tampil, lalu menghapusnya lagi lewat tombol hapus di barisnya. Test ini memakai `pump` manual, bukan `pumpAndSettle`, karena bagian posts menampilkan indikator loading dan memanggil jaringan. Percobaan pertama sempat gagal di pemeriksaan `find.text('Catatan baru')` karena dialog masih dalam animasi menutup; solusinya menunggu dialog hilang dulu sebelum memeriksa.
+Pengujian integrasi ada di `integration_test/app_test.dart`. Ia menjalankan `main()` sungguhan, menekan `Tambah`, mengisi judul unik, menekan `Simpan`, memastikan catatan tampil, lalu menghapusnya lagi lewat tombol hapus di barisnya. Test ini memakai `pump` manual, bukan `pumpAndSettle`, karena bagian posts menampilkan indikator loading dan memanggil jaringan. Percobaan pertama sempat gagal di pemeriksaan `find.text('Catatan baru')` karena dialog masih dalam animasi menutup; solusinya menunggu dialog hilang dulu sebelum memeriksa. Di awal test sisa catatan `Uji integrasi ...` dihapus langsung dari database, dan blok `finally` menghapus catatan uji bila langkah UI gagal di tengah.
 
 ---
 
 ### Hasil
 
-`flutter test` menjalankan **118 test** dan semuanya lulus. Selain 45 test minggu 11, ada 11 widget test untuk dialog tambah dan halaman detail, 9 test repository di SQLite FFI, 5 test cache posts, 15 test posts, 8 test preferences, 11 test asisten, 9 test halaman asisten, dan 4 test router.
+`flutter test` menjalankan **145 test** dan semuanya lulus: aturan domain, widget notes dan detail, SQLite FFI, cache posts, asisten, preferences, router, `main()`, dan `perf_probe`.
 
 `flutter test integration_test/app_test.dart -d emulator-5554` lulus di emulator Pixel_9 (Android 16). `flutter analyze` selesai tanpa temuan, dan `dart format --output=none --set-exit-if-changed lib test integration_test` melaporkan 0 berkas berubah.
 
@@ -77,27 +78,17 @@ Kalau judul dibiarkan kosong lalu `Simpan` ditekan, pesan dari domain muncul di 
 
 Hasil `flutter test --coverage -r compact` dan `flutter analyze` di terminal:
 
-![Terminal menampilkan 118 test lulus dan analyze tanpa temuan](screenshots/04-hasil-test-dan-analisis.png)
+![Terminal menampilkan 145 test lulus dan analyze tanpa temuan](screenshots/04-hasil-test-dan-analisis.png)
 
-Cakupan dari `flutter test --coverage` adalah **89,0%** (729 dari 819 baris) pada 38 berkas yang dimuat test. Rinciannya:
+`flutter test --coverage` sekarang mencakup **100%** baris yang dapat dieksekusi: 822 dari 822 baris di 38 berkas yang dimuat test. Enam berkas kontrak abstrak (`note_repository.dart`, `ai_repository.dart`, dan sejenisnya) tidak punya baris kode sehingga tidak muncul di laporan lcov. Untuk mencapai itu, repository diuji dengan SQLite asli via FFI, adapter Dio palsu, secure storage tiruan, SharedPreferences tiruan dan tersuntik gagal, widget test untuk aksi sync/hapus/kursor, `FrameTiming` buatan untuk `perf_probe`, serta pemanggilan `main()` di widget test.
 
-| Bagian | Contoh | Baris tercakup |
-| --- | --- | --- |
-| Domain | `assistant_rules`, `note_title`, `add_note`, `load_posts_cache_first` | 90–100% |
-| Lapisan data | `note_repository_impl` 55/55, `db` 7/7, `posts_cache_impl` 27/27, `ai_repository_impl` 46/48, `quota_store_impl` 10/10, `preferences_repository_impl` 14/17 | 82–100% |
-| Halaman dan widget | `settings_page` 14/14, `posts_section` 35/35, `assistant_page` 101/104, `notes_page` 62/81, `note_detail_page` 45/53 | 77–100% |
-| Router dan `main.dart` | `router` 10/10, `main` 14/18 | 78–100% |
-| `perf_probe.dart` | 0/35 | 0% |
-
-`notes_page.dart` masih 77% karena aksi buka detail, hapus, dan sync lewat app bar baru dijalankan router test atau integration test, bukan diperiksa hasilnya lewat widget test.
+Cakupan ini hanya menghitung kode yang dijalankan `flutter test` di VM; pengujian integrasi di emulator tidak masuk ke laporan tersebut.
 
 ---
 
 ### Yang belum terselesaikan
 
-- `perf_probe.dart` (35 baris) belum terukur karena hanya aktif di build profile/release; pengukurannya dilakukan manual di minggu 11.
-- Beberapa cabang error langka belum terpicu mock: `notes_page.dart` 77%, `note_detail_page.dart` 85%, `main.dart` 78%, dan `preferences_repository_impl.dart` 82% (misalnya SharedPreferences gagal menulis).
-- Integration test hanya jalan manual di emulator, tidak di CI; bila gagal di tengah, catatan `Uji integrasi ...` tertinggal di database perangkat.
+- Integration test hanya jalan manual di emulator, tidak di CI. Pembersihan catatan uji ada di awal test dan blok `finally`, jadi walau gagal di tengah tidak ada catatan yang tertinggal.
 
 ---
 
