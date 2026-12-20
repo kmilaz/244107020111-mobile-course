@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_week_12/core/failures.dart';
+import 'package:mobile_week_12/features/assistant/domain/entities/chat_message.dart';
 import 'package:mobile_week_12/features/assistant/domain/repositories/ai_repository.dart';
 import 'package:mobile_week_12/features/assistant/presentation/pages/assistant_page.dart';
 import 'package:mobile_week_12/features/assistant/presentation/providers/assistant_providers.dart';
@@ -190,6 +191,54 @@ void main() {
 
       expect(find.text('API key tidak boleh kosong'), findsOneWidget);
     });
+
+    testWidgets('dialog kunci yang dibatalkan tidak menyimpan apa pun', (
+      tester,
+    ) async {
+      final repo = _FakeAiRepository();
+      await tester.pumpWidget(_page(repo));
+
+      await tester.tap(find.byTooltip('Atur API key'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('API key Gemini'), findsNothing);
+      expect(repo.savedKey, isNull);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('menekan aksi kirim dari keyboard mengirim pertanyaan', (
+      tester,
+    ) async {
+      final repo = _FakeAiRepository(answer: 'jawaban enter');
+      await tester.pumpWidget(_page(repo));
+
+      await tester.enterText(find.byType(TextField), 'lewat keyboard');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+
+      expect(find.text('lewat keyboard'), findsOneWidget);
+      expect(find.text('jawaban enter'), findsOneWidget);
+      expect(repo.calls, 1);
+    });
+
+    testWidgets('pesan validasi hilang saat pengguna mulai mengetik lagi', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page(_FakeAiRepository()));
+
+      await tester.enterText(find.byType(TextField), 'email saya a@b.com');
+      await tester.tap(find.byTooltip('Kirim'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('berisi data pribadi'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'pertanyaan baru');
+      await tester.pump();
+
+      expect(find.textContaining('berisi data pribadi'), findsNothing);
+      expect(find.text('pertanyaan baru'), findsOneWidget);
+    });
   });
 
   group('AssistantNotifier', () {
@@ -227,6 +276,34 @@ void main() {
 
       repo.saveFailure = const LocalFailure('ditolak');
       expect((await notifier.saveKey('x'))?.message, 'ditolak');
+    });
+
+    test(
+      'retryLast tanpa pertanyaan pengguna tidak memanggil apa pun',
+      () async {
+        final repo = _FakeAiRepository();
+        final container = containerWith(repo);
+
+        await container.read(assistantProvider.notifier).retryLast();
+
+        expect(repo.calls, 0);
+        expect(container.read(assistantProvider).messages, isEmpty);
+      },
+    );
+
+    test('AssistantState.copyWith mempertahankan nilai yang tidak diubah', () {
+      const original = AssistantState(
+        messages: [ChatMessage(role: ChatRole.user, text: 'halo')],
+        sending: true,
+      );
+
+      final unchanged = original.copyWith();
+      final sendingOff = original.copyWith(sending: false);
+
+      expect(unchanged.messages, original.messages);
+      expect(unchanged.sending, isTrue);
+      expect(sendingOff.sending, isFalse);
+      expect(sendingOff.messages, original.messages);
     });
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_week_12/core/failures.dart';
 import 'package:mobile_week_12/data/local/db.dart';
@@ -16,11 +18,18 @@ void main() {
   });
 
   late NoteRepositoryImpl repository;
+  late String dbPath;
 
-  setUp(() async {
-    final path = p.join(await getDatabasesPath(), 'offline_notes.db');
-    if (await databaseExists(path)) await deleteDatabase(path);
-    repository = NoteRepositoryImpl(openNotesDb);
+  setUp(() {
+    dbPath = p.join(
+      Directory.systemTemp.path,
+      'notes_ffi_${pid}_${DateTime.now().microsecondsSinceEpoch}.db',
+    );
+    repository = NoteRepositoryImpl(() => openNotesDbAt(dbPath));
+  });
+
+  tearDown(() async {
+    if (await databaseExists(dbPath)) await deleteDatabase(dbPath);
   });
 
   Note note({

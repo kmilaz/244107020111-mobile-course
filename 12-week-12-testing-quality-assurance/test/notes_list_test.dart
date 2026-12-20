@@ -28,4 +28,15 @@ void main() {
 
     expect(find.text('Belanja'), findsOneWidget);
   });
+
+  testWidgets('baris catatan menampilkan isi bila ada', (tester) async {
+    final notes = [
+      Note(title: 'Belanja', body: 'susu', updatedAt: DateTime(2026, 12, 13)),
+    ];
+
+    await tester.pumpWidget(_wrap(NotesList(notes: notes, query: '')));
+
+    expect(find.text('susu'), findsOneWidget);
+    expect(find.text('13/12 0:00'), findsNothing);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_week_12/core/failures.dart';
 import 'package:mobile_week_12/data/local/db.dart';
@@ -14,11 +16,18 @@ void main() {
   });
 
   late PostsCacheImpl cache;
+  late String dbPath;
 
-  setUp(() async {
-    final path = p.join(await getDatabasesPath(), 'offline_notes.db');
-    if (await databaseExists(path)) await deleteDatabase(path);
-    cache = PostsCacheImpl(openNotesDb);
+  setUp(() {
+    dbPath = p.join(
+      Directory.systemTemp.path,
+      'posts_cache_ffi_${pid}_${DateTime.now().microsecondsSinceEpoch}.db',
+    );
+    cache = PostsCacheImpl(() => openNotesDbAt(dbPath));
+  });
+
+  tearDown(() async {
+    if (await databaseExists(dbPath)) await deleteDatabase(dbPath);
   });
 
   test('cache kosong mengembalikan daftar kosong dan waktu null', () async {
@@ -66,7 +75,7 @@ void main() {
   test(
     'payload rusak di database menjadi LocalFailure, bukan exception',
     () async {
-      final db = await openNotesDb();
+      final db = await openNotesDbAt(dbPath);
       await db.insert('cached_posts', {
         'id': 1,
         'payload': 'bukan json',

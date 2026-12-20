@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_week_12/core/failures.dart';
 import 'package:mobile_week_12/features/posts/data/api_client.dart';
 import 'package:mobile_week_12/features/posts/data/repositories/post_repository_impl.dart';
+import 'package:mobile_week_12/features/posts/data/repositories/posts_cache_impl.dart';
 import 'package:mobile_week_12/features/posts/domain/entities/post.dart';
 import 'package:mobile_week_12/features/posts/domain/repositories/post_repository.dart';
 import 'package:mobile_week_12/features/posts/domain/repositories/posts_cache.dart';
@@ -87,6 +88,24 @@ class _FakeAdapter implements HttpClientAdapter {
 Dio _dioWith(_FakeAdapter adapter) =>
     Dio(BaseOptions(baseUrl: 'https://contoh.test'))
       ..httpClientAdapter = adapter;
+
+/// Dio yang melempar error non-Dio saat `get`, untuk menguji catch cadangan.
+class _ThrowingDio implements Dio {
+  @override
+  Future<Response<T>> get<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    throw StateError('get rusak');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 Future<ResponseBody> _json(Object data, [int status = 200]) async =>
     ResponseBody.fromString(
@@ -237,6 +256,45 @@ void main() {
 
       expect(result.failure, isA<NetworkFailure>());
       expect(result.failure?.message, 'Gagal menghubungi server.');
+    });
+
+    test(
+      'error non-Dio dari Dio.get ditangkap sebagai NetworkFailure',
+      () async {
+        final result = await PostRepositoryImpl(_ThrowingDio()).fetchPosts();
+
+        expect(result.posts, isEmpty);
+        expect(result.failure, isA<NetworkFailure>());
+        expect(result.failure?.message, contains('Gagal memuat posts'));
+      },
+    );
+  });
+
+  group('provider bawaan posts', () {
+    test('memasang implementasi konkret tanpa memanggil jaringan', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(container.read(postRepositoryProvider), isA<PostRepositoryImpl>());
+      expect(container.read(postsCacheProvider), isA<PostsCacheImpl>());
+    });
+
+    test('PostsState.copyWith mempertahankan nilai yang tidak diubah', () {
+      const original = PostsState(
+        posts: [_post],
+        isLoading: true,
+        source: PostsSource.cache,
+        error: 'lama',
+      );
+
+      final next = original.copyWith(source: PostsSource.network);
+      final cleared = original.copyWith(isLoading: false);
+
+      expect(next.posts, original.posts);
+      expect(next.isLoading, isTrue, reason: 'isLoading tidak diubah');
+      expect(next.source, PostsSource.network);
+      expect(next.error, 'lama');
+      expect(cleared.isLoading, isFalse);
     });
   });
 
