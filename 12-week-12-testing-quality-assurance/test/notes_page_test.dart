@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_week_12/core/failures.dart';
 import 'package:mobile_week_12/features/notes/domain/entities/note.dart';
 import 'package:mobile_week_12/features/notes/presentation/pages/notes_page.dart';
 import 'package:mobile_week_12/features/notes/presentation/providers/notes_providers.dart';
@@ -20,6 +21,12 @@ Widget _app(FakeNoteRepository repo) {
 
 Note _dirtyNote(int id, String title) =>
     Note(id: id, title: title, updatedAt: DateTime(2026, 12, 14), dirty: true);
+
+class _FailingDirtyRepository extends FakeNoteRepository {
+  @override
+  Future<({List<Note> notes, Failure? failure})> fetchDirty() async =>
+      (notes: const <Note>[], failure: const LocalFailure('antrean rusak'));
+}
 
 Future<void> _openAddDialog(WidgetTester tester) async {
   await tester.tap(find.text('Tambah'));
@@ -126,6 +133,125 @@ void main() {
 
       expect(find.text('Tidak jadi'), findsNothing);
       expect(repo.stored, hasLength(1));
+    });
+
+    testWidgets('tombol sync mengirim antrean dirty dan melaporkan jumlah', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(items: [_dirtyNote(1, 'Belanja')]);
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Sync'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 catatan tersinkron'), findsOneWidget);
+      expect(repo.syncedIds, [1]);
+      expect(find.text('semua tersinkron'), findsOneWidget);
+    });
+
+    testWidgets('sync gagal sebagian melaporkan berapa yang gagal', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(
+        items: [_dirtyNote(1, 'Satu'), _dirtyNote(2, 'Dua')],
+      )..failSyncIds.add(2);
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Sync'));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 tersinkron, 1 gagal'), findsOneWidget);
+      expect(repo.syncedIds, [1], reason: 'yang gagal tidak ditandai bersih');
+      expect(find.text('1 belum sync'), findsOneWidget);
+    });
+
+    testWidgets('mode offline melewati sync tanpa memanggil repository', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(items: [_dirtyNote(1, 'Belanja')]);
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Sync'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mode offline aktif - sync dilewati'), findsOneWidget);
+      expect(repo.syncedIds, isEmpty);
+    });
+
+    testWidgets('gagal membaca antrean sync menampilkan pesan kegagalan', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(_FailingDirtyRepository()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Sync'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('antrean rusak'), findsOneWidget);
+    });
+
+    testWidgets('tombol hapus di baris menghapus catatan dari daftar', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(items: [_dirtyNote(1, 'Belanja')]);
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Belanja'), findsNothing);
+      expect(find.text('Belum ada catatan'), findsOneWidget);
+      expect(repo.stored, isEmpty);
+    });
+
+    testWidgets('hapus yang gagal menampilkan SnackBar dan baris tetap ada', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(
+        items: [_dirtyNote(1, 'Belanja')],
+        failWrites: true,
+      );
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+
+      expect(find.text('database penuh'), findsOneWidget);
+      expect(find.text('Belanja'), findsOneWidget);
+      expect(repo.stored, hasLength(1));
+    });
+
+    testWidgets('mengetik di pencarian menyaring daftar lewat query', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(
+        items: [_dirtyNote(1, 'Belanja'), _dirtyNote(2, 'Kuliah')],
+      );
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'kuliah');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kuliah'), findsOneWidget);
+      expect(find.text('Belanja'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'tidak ada');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Tidak ada catatan yang cocok'),
+        findsOneWidget,
+      );
     });
   });
 }

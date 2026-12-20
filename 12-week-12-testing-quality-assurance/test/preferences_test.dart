@@ -91,6 +91,29 @@ void main() {
         expect(result.failure?.message, contains('Gagal membaca tema'));
       },
     );
+
+    test('kegagalan platform menjadi LocalFailure di semua operasi', () async {
+      final repo = PreferencesRepositoryImpl(
+        openPrefs: () async => throw Exception('prefs rusak'),
+      );
+
+      expect(
+        (await repo.darkMode()).failure?.message,
+        contains('Gagal membaca tema'),
+      );
+      expect(
+        (await repo.setDarkMode(true)).failure?.message,
+        contains('Gagal menyimpan tema'),
+      );
+      expect(
+        (await repo.markOpenedNow()).failure?.message,
+        contains('Gagal mencatat waktu buka'),
+      );
+      expect(
+        (await repo.lastOpened()).failure?.message,
+        contains('Gagal membaca waktu buka'),
+      );
+    });
   });
 
   group('DarkModeNotifier', () {

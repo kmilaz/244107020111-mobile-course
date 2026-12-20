@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile_week_12/core/failures.dart';
 import 'package:mobile_week_12/features/notes/domain/entities/note.dart';
 import 'package:mobile_week_12/features/notes/presentation/pages/note_detail_page.dart';
 import 'package:mobile_week_12/features/notes/presentation/providers/notes_providers.dart';
 
 import 'support/fake_note_repository.dart';
+
+class _FailingGetNoteRepository extends FakeNoteRepository {
+  @override
+  Future<({Note? note, Failure? failure})> getNote(int id) async =>
+      (note: null, failure: const LocalFailure('gagal baca detail'));
+}
 
 Note _note(int id) => Note(
   id: id,
@@ -39,6 +46,7 @@ Widget _app(FakeNoteRepository repo) {
   addTearDown(router.dispose);
 
   return ProviderScope(
+    retry: (_, _) => null,
     overrides: [noteRepositoryProvider.overrideWithValue(repo)],
     child: MaterialApp.router(routerConfig: router),
   );
@@ -137,6 +145,49 @@ void main() {
         ),
       );
       expect(saveButton.onPressed, isNull, reason: 'tombol simpan nonaktif');
+    });
+
+    testWidgets('tombol hapus menghapus catatan lalu kembali ke daftar', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(items: [_note(1)]);
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+      await _openDetail(tester);
+
+      await tester.tap(find.byTooltip('Hapus'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('buka detail'), findsOneWidget);
+      expect(find.text('Detail catatan'), findsNothing);
+      expect(repo.stored, isEmpty);
+    });
+
+    testWidgets('hapus yang gagal menampilkan SnackBar dan tetap di detail', (
+      tester,
+    ) async {
+      final repo = FakeNoteRepository(items: [_note(1)], failWrites: true);
+      await tester.pumpWidget(_app(repo));
+      await tester.pumpAndSettle();
+      await _openDetail(tester);
+
+      await tester.tap(find.byTooltip('Hapus'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('database penuh'), findsOneWidget);
+      expect(find.text('Detail catatan'), findsOneWidget);
+      expect(repo.stored, hasLength(1));
+    });
+
+    testWidgets('gagal membaca catatan menampilkan pesan error di layar', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(_FailingGetNoteRepository()));
+      await tester.pumpAndSettle();
+      await _openDetail(tester);
+
+      expect(find.text('gagal baca detail'), findsOneWidget);
+      expect(find.text('Belanja'), findsNothing);
     });
   });
 }

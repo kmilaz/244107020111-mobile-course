@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
@@ -10,6 +11,7 @@ import 'package:mobile_week_12/core/failures.dart';
 import 'package:mobile_week_12/features/assistant/data/repositories/ai_repository_impl.dart';
 import 'package:mobile_week_12/features/assistant/data/repositories/quota_store_impl.dart';
 import 'package:mobile_week_12/features/assistant/domain/assistant_rules.dart';
+import 'package:mobile_week_12/features/assistant/presentation/providers/assistant_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAdapter implements HttpClientAdapter {
@@ -196,20 +198,26 @@ void main() {
 
     test('koneksi gagal menjadi pesan periksa jaringan', () async {
       await repository.saveApiKey('kunci');
-      installAdapter(
-        (options) async => throw DioException(
-          requestOptions: options,
-          type: DioExceptionType.connectionTimeout,
-        ),
-      );
+      final types = [
+        DioExceptionType.connectionTimeout,
+        DioExceptionType.receiveTimeout,
+        DioExceptionType.connectionError,
+      ];
+      for (final type in types) {
+        installAdapter(
+          (options) async =>
+              throw DioException(requestOptions: options, type: type),
+        );
 
-      final result = await repository.ask(systemPrompt: 's', question: 'q');
+        final result = await repository.ask(systemPrompt: 's', question: 'q');
 
-      expect(result.failure, isA<NetworkFailure>());
-      expect(
-        result.failure?.message,
-        'Tidak bisa menghubungi layanan AI. Periksa jaringan lalu coba lagi.',
-      );
+        expect(result.failure, isA<NetworkFailure>(), reason: '$type');
+        expect(
+          result.failure?.message,
+          'Tidak bisa menghubungi layanan AI. Periksa jaringan lalu coba lagi.',
+          reason: '$type',
+        );
+      }
     });
   });
 
@@ -251,6 +259,17 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
 
       expect(await QuotaStoreImpl(prefs).usedToday(), 0);
+    });
+  });
+
+  group('aiRepositoryProvider', () {
+    test('tanpa override memasang AiRepositoryImpl dengan Dio', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final repository = container.read(aiRepositoryProvider);
+
+      expect(repository, isA<AiRepositoryImpl>());
     });
   });
 }

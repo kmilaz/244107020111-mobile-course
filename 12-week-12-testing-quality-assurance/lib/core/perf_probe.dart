@@ -20,10 +20,13 @@ class PerfProbe {
   int _windows = 0;
 
   void start() {
-    SchedulerBinding.instance.addTimingsCallback(_onTimings);
+    SchedulerBinding.instance.addTimingsCallback(onTimings);
   }
 
-  void _onTimings(List<FrameTiming> timings) {
+  /// Dipanggil SchedulerBinding setiap ada laporan frame. Publik supaya test
+  /// bisa memberi `FrameTiming` buatan tanpa menunggu mesin.
+  @visibleForTesting
+  void onTimings(List<FrameTiming> timings) {
     for (final timing in timings) {
       final buildMs = timing.buildDuration.inMicroseconds / 1000;
       final rasterMs = timing.rasterDuration.inMicroseconds / 1000;

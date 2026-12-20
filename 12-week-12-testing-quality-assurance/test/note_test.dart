@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_week_12/features/notes/data/models/note_model.dart';
+import 'package:mobile_week_12/features/notes/data/repositories/note_repository_impl.dart';
 import 'package:mobile_week_12/features/notes/domain/entities/note.dart';
 import 'package:mobile_week_12/features/notes/domain/usecases/sync_notes.dart';
 import 'package:mobile_week_12/features/notes/presentation/providers/notes_providers.dart';
@@ -206,5 +207,26 @@ void main() {
     expect(repo.syncedIds, [
       1,
     ], reason: 'yang gagal tidak boleh ditandai bersih');
+  });
+
+  test('SyncNotes menghitung catatan dirty tanpa id sebagai gagal', () async {
+    final repo = FakeNoteRepository(
+      items: [
+        Note(title: 'tanpa id', updatedAt: DateTime(2026, 12, 13), dirty: true),
+      ],
+    );
+
+    final result = await SyncNotes(repo).call();
+
+    expect(result.synced, 0);
+    expect(result.failed, 1);
+    expect(repo.syncedIds, isEmpty);
+  });
+
+  test('provider default memasang NoteRepositoryImpl', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    expect(container.read(noteRepositoryProvider), isA<NoteRepositoryImpl>());
   });
 }
