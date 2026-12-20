@@ -19,6 +19,7 @@ jobs:
           - 10-week-10-ai-feature-integration
           - 11-week-11-performance-optimization
           - 12-week-12-testing-quality-assurance
+          - 13-week-13-ci-cd-automation
     name: verify (${{ matrix.folder }})
     steps:
       - uses: actions/checkout@v4
