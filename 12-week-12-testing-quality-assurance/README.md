@@ -62,7 +62,7 @@ Pengujian integrasi ada di `integration_test/app_test.dart`. Ia menjalankan `mai
 
 `flutter test` menjalankan **145 test** dan semuanya lulus: aturan domain, widget notes dan detail, SQLite FFI, cache posts, asisten, preferences, router, `main()`, dan `perf_probe`.
 
-`flutter test integration_test/app_test.dart -d emulator-5554` lulus di emulator Pixel_9 (Android 16). `flutter analyze` selesai tanpa temuan, dan `dart format --output=none --set-exit-if-changed lib test integration_test` melaporkan 0 berkas berubah.
+`flutter test integration_test/app_test.dart -d emulator-5554` lulus di emulator Pixel_9 (Android 16) dan kini juga dijalankan CI lewat job `integration` di emulator API 34 (sekitar 5 menit 40 detik). `flutter analyze` selesai tanpa temuan, dan `dart format --output=none --set-exit-if-changed lib test integration_test` melaporkan 0 berkas berubah.
 
 Untuk melihat perilakunya langsung, saya jalankan build debug minggu 12 di emulator lalu membuat satu catatan lewat UI:
 
@@ -88,7 +88,8 @@ Cakupan ini hanya menghitung kode yang dijalankan `flutter test` di VM; pengujia
 
 ### Yang belum terselesaikan
 
-- Integration test hanya jalan manual di emulator, tidak di CI. Pembersihan catatan uji ada di awal test dan blok `finally`, jadi walau gagal di tengah tidak ada catatan yang tertinggal.
+- Cakupan dihitung per baris, bukan per cabang. 100% baris belum berarti semua kombinasi kondisi sudah diuji.
+- Integration test di CI memakai emulator API 34, berbeda dari Android 16 di emulator lokal; perangkat fisik tidak diuji.
 
 ---
 
