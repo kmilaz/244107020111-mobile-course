@@ -68,8 +68,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       await tester.tap(find.text('Simpan'));
-      await _pumpUntil(tester, find.text(judul));
       await _pumpUntilGone(tester, find.text('Catatan baru'));
+      await _pumpUntil(tester, find.text(judul));
 
       expect(find.text(judul), findsOneWidget);
       expect(find.text('Catatan baru'), findsNothing);
